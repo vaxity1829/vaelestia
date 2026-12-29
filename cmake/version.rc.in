@@ -1,0 +1,27 @@
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @VERSION_COMMAS@
+PRODUCTVERSION @VERSION_COMMAS@
+FILEOS VOS_NT_WINDOWS32
+FILETYPE @VERSION_TYPE@
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Vaxity1829"
+            VALUE "FileDescription", "@VERSION_DESCRIPTION@"
+            VALUE "FileVersion", "@PROJECT_VERSION@"
+            VALUE "InternalName", "@VERSION_NAME@"
+            VALUE "LegalCopyright", "GPL-3.0. Caelestia Shell by Soramane and contributors"
+            VALUE "OriginalFilename", "@VERSION_FILE@"
+            VALUE "ProductName", "Vaelestia"
+            VALUE "ProductVersion", "@PROJECT_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

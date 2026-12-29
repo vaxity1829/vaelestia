@@ -4,6 +4,7 @@
 #include <qcryptographichash.h>
 #include <qdir.h>
 #include <qfile.h>
+#include <qfileinfo.h>
 #include <qloggingcategory.h>
 #include <qqmlengine.h>
 #include <qstandardpaths.h>
@@ -101,6 +102,7 @@ QString logoFile(const winrt::Windows::ApplicationModel::AppInfo& app, const QSt
 WindowsNotification describe(const notifications::UserNotification& source) {
     WindowsNotification data;
     data.id = source.Id();
+    data.when = QDateTime::fromSecsSinceEpoch(winrt::clock::to_time_t(source.CreationTime()));
     // Programs without a Windows app identity have no name or logo to give.
     try {
         const auto app = source.AppInfo();
@@ -126,14 +128,65 @@ WindowsNotification describe(const notifications::UserNotification& source) {
     return data;
 }
 
+QString knownFolder(REFKNOWNFOLDERID id) {
+    PWSTR path = nullptr;
+    QString result;
+    if (SUCCEEDED(SHGetKnownFolderPath(id, 0, nullptr, &path)))
+        result = QDir::fromNativeSeparators(QString::fromWCharArray(path));
+    CoTaskMemFree(path);
+    return result;
+}
+
+// The screenshot or recording a Snipping Tool notification is about. Windows
+// tells other programs only who sent it, so it is found by its time: the file
+// saved in the moments before.
+QString captureBehind(const QDateTime& when) {
+    const QString videos = knownFolder(FOLDERID_Videos);
+    QString found;
+    QDateTime newest;
+    for (const QString& folder : { knownFolder(FOLDERID_Screenshots),
+             videos.isEmpty() ? QString() : videos + u"/Screen Recordings"_s }) {
+        if (folder.isEmpty())
+            continue;
+        const auto files = QDir(folder).entryInfoList(
+            { u"*.png"_s, u"*.jpg"_s, u"*.jpeg"_s, u"*.gif"_s, u"*.mp4"_s }, QDir::Files);
+        for (const QFileInfo& file : files) {
+            const QDateTime made = file.birthTime();
+            if (made < when.addSecs(-30) || made > when.addSecs(10) || (newest.isValid() && made <= newest))
+                continue;
+            newest = made;
+            found = file.absoluteFilePath();
+        }
+    }
+    return found;
+}
+
+// Opens the file in that app, as Windows does for its own notification.
+bool openIn(const QString& appUserModelId, const std::wstring& file) {
+    winrt::com_ptr<IShellItem> item;
+    winrt::com_ptr<IShellItemArray> items;
+    winrt::com_ptr<IApplicationActivationManager> apps;
+    if (FAILED(SHCreateItemFromParsingName(file.c_str(), nullptr, IID_PPV_ARGS(item.put())))
+        || FAILED(SHCreateShellItemArrayFromShellItem(item.get(), IID_PPV_ARGS(items.put())))
+        || FAILED(CoCreateInstance(CLSID_ApplicationActivationManager, nullptr, CLSCTX_LOCAL_SERVER,
+            IID_PPV_ARGS(apps.put()))))
+        return false;
+    CoAllowSetForegroundWindow(apps.get(), nullptr);
+    DWORD process = 0;
+    return SUCCEEDED(apps->ActivateForFile(
+        reinterpret_cast<LPCWSTR>(appUserModelId.utf16()), items.get(), L"open", &process));
+}
+
 } // namespace
 
 // ── NotificationAction ───────────────────────────────────────────────────────
 
-NotificationAction::NotificationAction(const QString& identifier, const QString& text, QObject* parent)
+NotificationAction::NotificationAction(
+    const QString& identifier, const QString& text, const QDateTime& when, QObject* parent)
     : QObject(parent)
     , m_identifier(identifier)
-    , m_text(text) {}
+    , m_text(text)
+    , m_when(when) {}
 
 QString NotificationAction::identifier() const {
     return m_identifier;
@@ -144,8 +197,17 @@ QString NotificationAction::text() const {
 }
 
 // The only action Windows lets another program offer: open the sender. The
-// identifier is its app id.
+// identifier is its app id. A screenshot's opens the screenshot.
 void NotificationAction::invoke() {
+    if (m_identifier.startsWith(u"Microsoft.ScreenSketch_"_s)) {
+        const QString capture = captureBehind(m_when);
+        if (!capture.isEmpty()) {
+            const std::wstring file = QDir::toNativeSeparators(capture).toStdWString();
+            if (!openIn(m_identifier, file)) // a recording: in the player
+                ShellExecuteW(nullptr, nullptr, file.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+            return;
+        }
+    }
     const std::wstring target = (u"shell:AppsFolder\\"_s + m_identifier).toStdWString();
     ShellExecuteW(nullptr, nullptr, target.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 }
@@ -156,7 +218,7 @@ Notification::Notification(const WindowsNotification& data, QObject* parent)
     : QObject(parent)
     , m_data(data) {
     if (!m_data.appUserModelId.isEmpty())
-        m_actions << QVariant::fromValue(new NotificationAction(m_data.appUserModelId, u"Open"_s, this));
+        m_actions << QVariant::fromValue(new NotificationAction(m_data.appUserModelId, u"Open"_s, m_data.when, this));
 }
 
 QString Notification::id() const {

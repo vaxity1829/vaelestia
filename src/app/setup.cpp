@@ -752,6 +752,10 @@ void Setup::finish() {
 void Setup::removeFiles() {
     if (!m_uninstalled)
         return;
+    // Copies an earlier uninstall left in the temporary folder.
+    QDir temporary(QDir::tempPath());
+    for (const QString& old : temporary.entryList({ u"vaelestia-cleanup-*.exe"_s }, QDir::Files))
+        temporary.remove(old);
     const QString helper = u"%1/vaelestia-cleanup-%2.exe"_s.arg(QDir::tempPath()).arg(GetCurrentProcessId());
     // Our own copy of the helper: the newest there is.
     if (!QFile::copy(QCoreApplication::applicationDirPath() + u'/' + text(kCleanupExe), helper))

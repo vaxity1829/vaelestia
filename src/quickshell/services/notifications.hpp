@@ -5,6 +5,7 @@
 // (UserNotificationListener) and shows each new one. Dismissing one in the
 // shell removes it from Windows too.
 // NotificationUrgency/Notification keep the exact upstream API surface.
+#include <qdatetime.h>
 #include <qhash.h>
 #include <qmutex.h>
 #include <qobject.h>
@@ -35,7 +36,7 @@ class NotificationAction : public QObject {
     Q_PROPERTY(QString text READ text CONSTANT)
 
 public:
-    explicit NotificationAction(const QString& identifier, const QString& text, QObject* parent = nullptr);
+    NotificationAction(const QString& identifier, const QString& text, const QDateTime& when, QObject* parent = nullptr);
 
     [[nodiscard]] QString identifier() const;
     [[nodiscard]] QString text() const;
@@ -45,6 +46,7 @@ public:
 private:
     QString m_identifier;
     QString m_text;
+    QDateTime m_when; // the notification's
 };
 
 // One entry of the Windows notification centre.
@@ -55,6 +57,7 @@ struct WindowsNotification {
     QString icon; // file holding the app's logo
     QString summary;
     QString body;
+    QDateTime when;
 };
 
 class Notification : public QObject {

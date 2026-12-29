@@ -841,27 +841,15 @@ int installSystem(const std::wstring& version, bool startMenu, bool desktop, con
     return 0;
 }
 
-// Deletes this file, and its folder if that is then empty, once we have left.
-void deleteOwnFile(bool andFolder) {
-    wchar_t system[MAX_PATH]{};
-    GetSystemDirectoryW(system, MAX_PATH);
+// A running program cannot delete itself. For the copy installed for everyone:
+// move it aside under a name of its own, and have Windows delete that, and the
+// folder if nothing else is left in it, at the next restart.
+void leaveBehind() {
     const std::wstring own = ownPath();
-    const std::wstring shell = std::wstring(system) + L"\\cmd.exe";
-    std::wstring command = L"\"" + shell + L"\" /d /c \"\"" + system + L"\\ping.exe\" -n 3 127.0.0.1 >nul & del /f /q \""
-        + own + L"\"";
-    if (andFolder)
-        command += L" & rmdir \"" + own.substr(0, own.find_last_of(L'\\')) + L"\"";
-    command += L"\"";
-    wchar_t temporary[MAX_PATH]{};
-    GetTempPathW(MAX_PATH, temporary);
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-    PROCESS_INFORMATION child{};
-    if (CreateProcessW(shell.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, system,
-            &startup, &child)) {
-        CloseHandle(child.hThread);
-        CloseHandle(child.hProcess);
-    }
+    const std::wstring aside = own + L"." + std::to_wstring(GetTickCount64()) + L".stale";
+    if (MoveFileExW(own.c_str(), aside.c_str(), 0))
+        MoveFileExW(aside.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+    MoveFileExW(own.substr(0, own.find_last_of(L'\\')).c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
 }
 
 // ── The end of an uninstall ─────────────────────────────────────────────────
@@ -934,7 +922,7 @@ int removeSystem(DWORD process) {
     DeleteFileW((knownFolder(FOLDERID_CommonPrograms) + kShortcutName).c_str());
     DeleteFileW((knownFolder(FOLDERID_PublicDesktop) + kShortcutName).c_str());
     RegDeleteKeyExW(HKEY_LOCAL_MACHINE, kUninstallKey, KEY_WOW64_64KEY, 0);
-    deleteOwnFile(true);
+    leaveBehind();
     return 0;
 }
 
@@ -957,8 +945,8 @@ int remove(const std::wstring& folder, DWORD process, bool settings) {
         }
     }
 
-    // This is a copy in the temporary folder; have it deleted once it has left.
-    deleteOwnFile(false);
+    // This copy in the temporary folder stays: deleting oneself takes tricks
+    // that antivirus programs rightly object to. The next uninstall clears it.
     return 0;
 }
 

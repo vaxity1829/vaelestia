@@ -343,7 +343,7 @@ caelestia_quickshell_service(quickshell-bluetooth Quickshell.Bluetooth bluetooth
 target_sources(quickshell-bluetooth PRIVATE src/quickshell/services/bluetooth_winrt.hpp src/quickshell/services/bluetooth_winrt.cpp)
 caelestia_quickshell_service(quickshell-services-mpris Quickshell.Services.Mpris mpris windowsapp)
 target_sources(quickshell-services-mpris PRIVATE src/quickshell/services/gsmtc.hpp src/quickshell/services/gsmtc.cpp)
-caelestia_quickshell_service(quickshell-services-notifications Quickshell.Services.Notifications notifications windowsapp shell32)
+caelestia_quickshell_service(quickshell-services-notifications Quickshell.Services.Notifications notifications windowsapp shell32 ole32)
 caelestia_quickshell_service(quickshell-services-pipewire Quickshell.Services.Pipewire pipewire ole32)
 caelestia_quickshell_service(quickshell-services-systemtray Quickshell.Services.SystemTray systemtray Qt6::Quick user32 ole32)
 caelestia_quickshell_service(quickshell-services-upower Quickshell.Services.UPower upower powrprof)
@@ -782,7 +782,42 @@ target_compile_definitions(vaelestia-setup-stub PRIVATE UNICODE _UNICODE NOMINMA
 target_link_libraries(vaelestia-setup-stub PRIVATE cabinet dwmapi gdiplus gdi32 shell32 advapi32 user32 ole32 uuid)
 # It is run from the Downloads folder: take DLLs from System32, never from
 # whatever else was downloaded beside it.
-target_link_options(vaelestia-setup-stub PRIVATE /DEPENDENTLOADFLAG:0x800)
+target_link_options(vaelestia-setup-stub PRIVATE /DEPENDENTLOADFLAG:0x800 /guard:cf /CETCOMPAT)
+target_compile_options(vaelestia-setup-stub PRIVATE /guard:cf)
+target_sources(vaelestia-setup-stub PRIVATE src/setup/stub.manifest)
+
+# Says what each program of ours is and whose, as Windows shows it.
+function(vaelestia_version target description)
+    get_target_property(VERSION_NAME ${target} OUTPUT_NAME)
+    if(NOT VERSION_NAME)
+        set(VERSION_NAME ${target})
+    endif()
+    get_target_property(kind ${target} TYPE)
+    if(kind STREQUAL "EXECUTABLE")
+        set(VERSION_TYPE VFT_APP)
+        set(VERSION_FILE ${VERSION_NAME}.exe)
+    else()
+        set(VERSION_TYPE VFT_DLL)
+        set(VERSION_FILE ${VERSION_NAME}.dll)
+    endif()
+    set(VERSION_DESCRIPTION "${description}")
+    if(target STREQUAL "vaelestia-setup-stub") # the name people download
+        set(VERSION_NAME Vaelestia-Setup)
+        set(VERSION_FILE Vaelestia-Setup.exe)
+    endif()
+    string(REPLACE "." "," VERSION_COMMAS "${PROJECT_VERSION},0")
+    configure_file(cmake/version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/version/${target}.rc" @ONLY)
+    target_sources(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/version/${target}.rc")
+endfunction()
+vaelestia_version(caelestia-shell "Vaelestia Shell")
+vaelestia_version(caelestia-tool-host "Vaelestia Host")
+vaelestia_version(caelestia-tool-focus "Vaelestia focus helper")
+vaelestia_version(caelestia-tool-nmcli "Vaelestia network helper")
+vaelestia_version(caelestia-tool-ddcutil "Vaelestia brightness helper")
+vaelestia_version(caelestia-tool-caelestia "Vaelestia colour and wallpaper helper")
+vaelestia_version(vaelestia-corners "Vaelestia window corners")
+vaelestia_version(vaelestia-corners-hook "Vaelestia window corners library")
+vaelestia_version(vaelestia-setup-stub "Vaelestia Setup")
 
 # Bundled assets. root:/ URLs are redirected here by the interceptor in main.cpp.
 qt_add_resources(caelestia-shell "shell_assets"
