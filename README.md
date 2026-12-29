@@ -13,7 +13,7 @@
 ![Windows 11](https://img.shields.io/badge/Windows-11-cbbfe6?style=for-the-badge&labelColor=17171c)
 [![Licence](https://img.shields.io/badge/Licence-GPL--3.0-cbbfe6?style=for-the-badge&labelColor=17171c)](LICENSE)
 
-### [⬇ Download the installer](https://github.com/vaxity1829/vaelestia/releases/latest/download/Vaelestia-Setup.exe)
+### [↓ Download the installer](https://github.com/vaxity1829/vaelestia/releases/latest/download/Vaelestia-Setup.exe)
 
 [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
