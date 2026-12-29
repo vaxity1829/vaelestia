@@ -22,9 +22,9 @@
 
 [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour.webp" alt="A tour of Vaelestia: the launcher, dashboard, notifications, quick toggles, power menu and mini taskbar" width="100%">
+<img src="docs/images/tour-2.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
-<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom and labels were added for the tour.</sub>
+<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour.</sub>
 
 </div>
 
