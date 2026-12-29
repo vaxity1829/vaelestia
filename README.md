@@ -27,6 +27,9 @@ unless you say otherwise. The file is not signed, so Windows or an antivirus may
 warn about it. `vaelestia-shell.exe --setup --preview` shows
 the installer's pages without changing anything.
 
+Releases also carry `Vaelestia-<version>-portable.zip`, with no installer:
+extract it somewhere it can stay and run `vaelestia-shell.exe`.
+
 To make one:
 
 ```powershell

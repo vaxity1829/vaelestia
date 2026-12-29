@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(caelestia-windows VERSION 0.1.0 LANGUAGES CXX)
+project(caelestia-windows VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -27,6 +27,7 @@ add_compile_definitions(
     WINVER=0x0A00
     _WIN32_WINNT=0x0A00
     NTDDI_VERSION=0x0A00000B
+    WINRT_NO_SOURCE_LOCATION # or C++/WinRT writes this PC's folders into the programs
     _USE_MATH_DEFINES
     CAELESTIA_VERSION="${PROJECT_VERSION}"
 )
@@ -784,7 +785,28 @@ target_link_libraries(vaelestia-setup-stub PRIVATE cabinet dwmapi gdiplus gdi32 
 # whatever else was downloaded beside it.
 target_link_options(vaelestia-setup-stub PRIVATE /DEPENDENTLOADFLAG:0x800 /guard:cf /CETCOMPAT)
 target_compile_options(vaelestia-setup-stub PRIVATE /guard:cf)
-target_sources(vaelestia-setup-stub PRIVATE src/setup/stub.manifest)
+configure_file(src/setup/stub.manifest.in "${CMAKE_CURRENT_BINARY_DIR}/stub.manifest" @ONLY)
+target_sources(vaelestia-setup-stub PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/stub.manifest")
+
+# The same source again for the two other jobs (see the head of stub.cpp): the
+# uninstall helper that is installed, and the packer that only builds use.
+foreach(job cleanup packer)
+    add_executable(vaelestia-${job} WIN32 src/setup/stub.cpp)
+    set_target_properties(vaelestia-${job} PROPERTIES
+        OUTPUT_NAME ${job}
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/setup-tools"
+        AUTOMOC OFF
+        AUTORCC OFF
+        MSVC_RUNTIME_LIBRARY MultiThreaded
+    )
+    target_compile_definitions(vaelestia-${job} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(vaelestia-${job} PRIVATE cabinet dwmapi gdiplus gdi32 shell32 advapi32 user32 ole32 uuid)
+    target_link_options(vaelestia-${job} PRIVATE /DEPENDENTLOADFLAG:0x800 /guard:cf /CETCOMPAT)
+    target_compile_options(vaelestia-${job} PRIVATE /guard:cf)
+    add_dependencies(caelestia-shell vaelestia-${job})
+endforeach()
+target_compile_definitions(vaelestia-cleanup PRIVATE VAELESTIA_REMOVER)
+target_compile_definitions(vaelestia-packer PRIVATE VAELESTIA_PACKER)
 
 # Says what each program of ours is and whose, as Windows shows it.
 function(vaelestia_version target description)
@@ -818,6 +840,7 @@ vaelestia_version(caelestia-tool-caelestia "Vaelestia colour and wallpaper helpe
 vaelestia_version(vaelestia-corners "Vaelestia window corners")
 vaelestia_version(vaelestia-corners-hook "Vaelestia window corners library")
 vaelestia_version(vaelestia-setup-stub "Vaelestia Setup")
+vaelestia_version(vaelestia-cleanup "Vaelestia uninstall helper")
 
 # Bundled assets. root:/ URLs are redirected here by the interceptor in main.cpp.
 qt_add_resources(caelestia-shell "shell_assets"

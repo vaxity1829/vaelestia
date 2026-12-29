@@ -31,10 +31,10 @@ if (-not $runtime) { Write-Error 'The Visual C++ runtime to ship was not found.'
 Copy-Item (Join-Path $runtime.FullName '*.dll') $payload
 
 $stub = Join-Path $build 'setup-stub.exe'
-Copy-Item $stub (Join-Path $payload 'vaelestia-cleanup.exe')
+Copy-Item (Join-Path $build 'setup-tools\cleanup.exe') (Join-Path $payload 'vaelestia-cleanup.exe')
 
 New-Item -ItemType Directory -Force (Split-Path -Parent $Output) | Out-Null
 if (Test-Path $Output) { Remove-Item -Force $Output }
-$packing = Start-Process $stub -ArgumentList '--pack', "`"$payload`"", "`"$Output`"" -Wait -PassThru
+$packing = Start-Process (Join-Path $build 'setup-tools\packer.exe') -ArgumentList "`"$payload`"", "`"$stub`"", "`"$Output`"" -Wait -PassThru
 if ($packing.ExitCode -ne 0) { Write-Error "Packing failed (code $($packing.ExitCode))."; exit 1 }
 Write-Output ('Ready: {0} ({1:N0} MB)' -f $Output, ((Get-Item $Output).Length / 1MB))

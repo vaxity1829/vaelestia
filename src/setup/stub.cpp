@@ -1,15 +1,18 @@
 // Vaelestia-Setup.exe: this small program with the whole of Vaelestia packed
-// onto its end. It needs nothing installed, so it unpacks into a temporary
+// into it as a resource. It needs nothing installed, so it unpacks into a temporary
 // folder behind a small progress bar and runs the installer from there
 // (vaelestia-shell.exe --setup, src/app/setup.cpp).
+//
+// Three programs come from this file, so that each holds only its own part:
 //
 //   Vaelestia-Setup.exe                            unpack and install
 //   Vaelestia-Setup.exe --system <version> [--startmenu] [--desktop] [--corners <SID>]
 //       as administrator: unpack into Program Files, for everyone on this PC
-//   stub.exe --pack <folder> <output.exe>          make the above (tools\installer.ps1)
 //   vaelestia-cleanup.exe --remove <folder> <pid> [--settings]
 //                                                  the end of an uninstall
 //   vaelestia-cleanup.exe --remove-system <pid>    the same, as administrator
+//   packer.exe <folder> <setup-stub.exe> <output.exe>
+//       make the setup file (tools\installer.ps1); never shipped
 
 #include <windows.h>
 
@@ -42,10 +45,11 @@ constexpr wchar_t kTitle[] = L"Vaelestia Setup";
 constexpr wchar_t kShownEvent[] = L"Local\\VaelestiaSetupShown";
 constexpr UINT kProgress = WM_APP + 1;
 
-// At the very end of the packed program.
-struct Footer {
-    std::uint64_t start; // where the chunks begin
-    std::uint64_t size; // what they unpack to
+constexpr wchar_t kPayload[] = L"PAYLOAD";
+
+// At the head of the resource, before the chunks.
+struct Header {
+    std::uint64_t size; // what the chunks unpack to
     std::uint32_t chunks;
     char magic[8];
 };
@@ -130,9 +134,16 @@ struct File {
     }
 };
 
-bool footerOf(const File& file, Footer& footer) {
-    return file.seek(-std::int64_t(sizeof(Footer)), FILE_END) && file.read(&footer, sizeof(Footer))
-        && std::memcmp(footer.magic, kMagic, sizeof(kMagic)) == 0;
+// The packed program inside this file; null for the bare program.
+const char* payload(Header& header, size_t& length) {
+    const HRSRC found = FindResourceW(nullptr, kPayload, RT_RCDATA);
+    const HGLOBAL loaded = found ? LoadResource(nullptr, found) : nullptr;
+    const char* data = loaded ? static_cast<const char*>(LockResource(loaded)) : nullptr;
+    length = data ? SizeofResource(nullptr, found) : 0;
+    if (length < sizeof(Header))
+        return nullptr;
+    std::memcpy(&header, data, sizeof(Header));
+    return std::memcmp(header.magic, kMagic, sizeof(kMagic)) == 0 ? data : nullptr;
 }
 
 // ── Packing ─────────────────────────────────────────────────────────────────
@@ -185,7 +196,7 @@ bool squeeze(const char* from, DWORD size, std::vector<char>& to) {
     return fine;
 }
 
-int pack(const std::wstring& folder, const std::wstring& output) {
+int pack(const std::wstring& folder, const std::wstring& stub, const std::wstring& output) {
     std::vector<char> stream;
     if (!gather(folder, L"", stream) || stream.empty())
         return 2;
@@ -205,28 +216,33 @@ int pack(const std::wstring& folder, const std::wstring& output) {
     }
     for (auto& worker : workers)
         worker.join();
-    if (failed || !CopyFileW(ownPath().c_str(), output.c_str(), FALSE))
+    if (failed || !CopyFileW(stub.c_str(), output.c_str(), FALSE))
         return 3;
 
-    const File file(output, GENERIC_WRITE, OPEN_EXISTING);
-    Footer footer{};
-    LARGE_INTEGER end{};
-    if (!file || !GetFileSizeEx(file.handle, &end) || !file.seek(0, FILE_END))
-        return 4;
-    footer.start = std::uint64_t(end.QuadPart);
-    footer.size = stream.size();
-    footer.chunks = std::uint32_t(count);
-    std::memcpy(footer.magic, kMagic, sizeof(kMagic));
+    Header header{};
+    header.size = stream.size();
+    header.chunks = std::uint32_t(count);
+    std::memcpy(header.magic, kMagic, sizeof(kMagic));
+    std::vector<char> blob(reinterpret_cast<const char*>(&header), reinterpret_cast<const char*>(&header + 1));
     for (size_t i = 0; i < count; ++i) {
-        const auto compressed = std::uint32_t(packed[i].size());
-        const auto raw = std::uint32_t(std::min<size_t>(kChunk, stream.size() - i * kChunk));
-        if (!file.write(&compressed, sizeof(compressed)) || !file.write(&raw, sizeof(raw))
-            || !file.write(packed[i].data(), packed[i].size()))
-            return 4;
+        const std::uint32_t sizes[2]{ std::uint32_t(packed[i].size()),
+            std::uint32_t(std::min<size_t>(kChunk, stream.size() - i * kChunk)) };
+        blob.insert(blob.end(), reinterpret_cast<const char*>(sizes), reinterpret_cast<const char*>(sizes + 2));
+        blob.insert(blob.end(), packed[i].begin(), packed[i].end());
     }
-    return file.write(&footer, sizeof(footer)) ? 0 : 4;
+    // A virus scanner may still be holding the new copy for a moment.
+    HANDLE update = nullptr;
+    for (int attempt = 0; attempt < 20 && !update; ++attempt) {
+        if (attempt > 0)
+            Sleep(500);
+        update = BeginUpdateResourceW(output.c_str(), FALSE);
+    }
+    if (!update
+        || !UpdateResourceW(update, RT_RCDATA, kPayload, MAKELANGID(LANG_NEUTRAL, SUBLANG_NEUTRAL), blob.data(),
+            DWORD(blob.size())))
+        return 4;
+    return EndUpdateResourceW(update, FALSE) ? 0 : 4;
 }
-
 // ── Unpacking ───────────────────────────────────────────────────────────────
 
 // One file in the unpacked stream: the length of its path, the path, its size,
@@ -313,23 +329,27 @@ bool writeAll(const std::wstring& folder, const std::vector<Entry>& entries, HWN
 // The chunks are unpacked side by side and the files written side by side, so
 // that the installer opens quickly.
 bool unpack(const std::wstring& folder, std::string* list = nullptr, HWND notice = nullptr) {
-    const File self(ownPath(), GENERIC_READ, OPEN_EXISTING);
-    Footer footer{};
-    if (!self || !footerOf(self, footer) || !self.seek(std::int64_t(footer.start)) || footer.chunks > 4096
-        || footer.size > (1u << 30))
+    Header header{};
+    size_t length = 0;
+    const char* data = payload(header, length);
+    if (!data || header.chunks > 4096 || header.size > (1u << 30))
         return false;
-    std::vector<std::vector<char>> packed(footer.chunks);
-    std::vector<size_t> starts(footer.chunks + 1, 0);
-    for (std::uint32_t i = 0; i < footer.chunks; ++i) {
+    std::vector<std::pair<const char*, DWORD>> packed(header.chunks);
+    std::vector<size_t> starts(header.chunks + 1, 0);
+    size_t at = sizeof(Header);
+    for (std::uint32_t i = 0; i < header.chunks; ++i) {
         std::uint32_t sizes[2]{};
-        if (!self.read(sizes, sizeof(sizes)) || sizes[0] > 2 * kChunk || sizes[1] > kChunk)
+        if (length - at < sizeof(sizes))
             return false;
-        packed[i].resize(sizes[0]);
+        std::memcpy(sizes, data + at, sizeof(sizes));
+        at += sizeof(sizes);
+        if (sizes[0] > length - at || sizes[1] > kChunk)
+            return false;
+        packed[i] = { data + at, sizes[0] };
+        at += sizes[0];
         starts[i + 1] = starts[i] + sizes[1];
-        if (!self.read(packed[i].data(), sizes[0]))
-            return false;
     }
-    if (starts.back() != footer.size)
+    if (starts.back() != header.size)
         return false;
 
     std::vector<char> stream(starts.back());
@@ -344,15 +364,15 @@ bool unpack(const std::wstring& folder, std::string* list = nullptr, HWND notice
                 failed = true;
                 return;
             }
-            for (std::uint32_t index; !failed && (index = next++) < footer.chunks;) {
+            for (std::uint32_t index; !failed && (index = next++) < header.chunks;) {
                 const size_t raw = starts[index + 1] - starts[index];
                 SIZE_T written = 0;
-                if (!Decompress(decompressor, packed[index].data(), packed[index].size(),
+                if (!Decompress(decompressor, packed[index].first, packed[index].second,
                         stream.data() + starts[index], raw, &written)
                     || written != raw)
                     failed = true;
                 ResetDecompressor(decompressor);
-                tell(notice, 500 * std::uint64_t(++ready) / footer.chunks);
+                tell(notice, 500 * std::uint64_t(++ready) / header.chunks);
             }
             CloseDecompressor(decompressor);
         });
@@ -569,13 +589,11 @@ int install() {
             SetForegroundWindow(open);
         return 1;
     }
-    Footer footer{};
-    {
-        const File self(ownPath(), GENERIC_READ, OPEN_EXISTING);
-        if (!self || !footerOf(self, footer)) {
-            report(L"This setup file is incomplete. Download it again.");
-            return 1;
-        }
+    Header header{};
+    size_t length = 0;
+    if (!payload(header, length)) {
+        report(L"This setup file is incomplete. Download it again.");
+        return 1;
     }
     wchar_t temporary[MAX_PATH]{};
     GetTempPathW(MAX_PATH, temporary);
@@ -583,7 +601,7 @@ int install() {
         + L"-" + std::to_wstring(GetTickCount64());
     ULARGE_INTEGER free{};
     // Room to unpack here, and again where it is installed.
-    if (GetDiskFreeSpaceExW(temporary, &free, nullptr, nullptr) && free.QuadPart < footer.size * 2 + (64 << 20)) {
+    if (GetDiskFreeSpaceExW(temporary, &free, nullptr, nullptr) && free.QuadPart < header.size * 2 + (64 << 20)) {
         report(L"There is not enough free space on the disk.");
         return 1;
     }
@@ -749,12 +767,10 @@ int installSystem(const std::wstring& version, bool startMenu, bool desktop, con
     if (!elevated())
         return 2;
     const std::wstring folder = systemFolder();
-    Footer footer{};
-    {
-        const File self(ownPath(), GENERIC_READ, OPEN_EXISTING);
-        if (!self || !footerOf(self, footer))
-            return 3;
-    }
+    Header header{};
+    size_t length = 0;
+    if (!payload(header, length))
+        return 3;
     if (folder.empty())
         return 4;
     const bool existed = GetFileAttributesW(folder.c_str()) != INVALID_FILE_ATTRIBUTES;
@@ -790,11 +806,7 @@ int installSystem(const std::wstring& version, bool startMenu, bool desktop, con
     std::string list;
     if (!unpack(folder, &list))
         return 5;
-    // The helper that will take it all away again is this program itself.
-    if (!CopyFileW(ownPath().c_str(), (folder + L"\\vaelestia-cleanup.exe").c_str(), FALSE))
-        return 5;
-    if (list.find("vaelestia-cleanup.exe\n") == std::string::npos)
-        list += "vaelestia-cleanup.exe\n";
+
     {
         const File manifest(folder + L"\\" + kManifest, GENERIC_WRITE, CREATE_ALWAYS);
         if (!manifest || !manifest.write(list.data(), list.size()))
@@ -831,7 +843,7 @@ int installSystem(const std::wstring& version, bool startMenu, bool desktop, con
     setValue(key, L"DisplayIcon", exe);
     setValue(key, L"UninstallString", L"\"" + exe + L"\" --uninstall");
     setValue(key, L"InstallDate", date);
-    setValue(key, L"EstimatedSize", DWORD(footer.size / 1024));
+    setValue(key, L"EstimatedSize", DWORD(header.size / 1024));
     setValue(key, L"NoModify", DWORD(1));
     setValue(key, L"NoRepair", DWORD(1));
     RegCloseKey(key);
@@ -958,14 +970,17 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     int count = 0;
     wchar_t** arguments = CommandLineToArgvW(GetCommandLineW(), &count);
     const std::wstring mode = count > 1 ? arguments[1] : L"";
-    if (mode == L"--pack" && count == 4)
-        return pack(arguments[2], arguments[3]);
+#if defined(VAELESTIA_PACKER)
+    return count == 4 ? pack(arguments[1], arguments[2], arguments[3]) : 1;
+#elif defined(VAELESTIA_REMOVER)
     if (mode == L"--remove" && count >= 4) {
         const bool settings = count > 4 && std::wstring(arguments[4]) == L"--settings";
         return remove(arguments[2], wcstoul(arguments[3], nullptr, 10), settings);
     }
     if (mode == L"--remove-system" && count == 3)
         return removeSystem(wcstoul(arguments[2], nullptr, 10));
+    return 1;
+#else
     if (mode == L"--system" && count >= 3) {
         std::wstring version = arguments[2];
         if (version.size() > 32 || version.find_first_not_of(L"0123456789.") != std::wstring::npos)
@@ -985,4 +1000,5 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         return installSystem(version, startMenu, desktop, cornersFor);
     }
     return install();
+#endif
 }
