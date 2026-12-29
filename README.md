@@ -13,13 +13,18 @@
 ![Windows 11](https://img.shields.io/badge/Windows-11-cbbfe6?style=for-the-badge&labelColor=17171c)
 [![Licence](https://img.shields.io/badge/Licence-GPL--3.0-cbbfe6?style=for-the-badge&labelColor=17171c)](LICENSE)
 
-### [↓ Download the installer](https://github.com/vaxity1829/vaelestia/releases/latest/download/Vaelestia-Setup.exe)
+<a href="https://github.com/vaxity1829/vaelestia/releases/latest/download/Vaelestia-Setup.exe">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.png">
+  <img src="docs/images/download-light.png" alt="Download the installer for Windows 11" width="325">
+</picture>
+</a>
 
 [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
 <img src="docs/images/demo.webp" alt="Vaelestia opening its launcher, dashboard, sidebar, power menu and mini taskbar" width="100%">
 
-<sub>Recorded with made-up apps, networks and notifications, over the bundled wallpaper.</sub>
+<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop.</sub>
 
 </div>
 
@@ -56,7 +61,7 @@
 </table>
 
 <div align="center">
-<img src="docs/images/taskbar.webp" alt="Mini taskbar" width="520"><br>
+<img src="docs/images/taskbar.webp" alt="Mini taskbar icons growing under the pointer" width="464"><br>
 <sub><b>Mini taskbar</b>: push the pointer to the bottom edge.</sub>
 </div>
 
