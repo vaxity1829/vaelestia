@@ -22,9 +22,9 @@
 
 [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/demo.webp" alt="Vaelestia opening its launcher, dashboard, sidebar, power menu and mini taskbar" width="100%">
+<img src="docs/images/tour.webp" alt="A tour of Vaelestia: the launcher, dashboard, notifications, quick toggles, power menu and mini taskbar" width="100%">
 
-<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop.</sub>
+<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom and labels were added for the tour.</sub>
 
 </div>
 
@@ -61,7 +61,7 @@
 </table>
 
 <div align="center">
-<img src="docs/images/taskbar.webp" alt="Mini taskbar icons growing under the pointer" width="464"><br>
+<img src="docs/images/taskbar-close.webp" alt="Mini taskbar icons growing under the pointer" width="464"><br>
 <sub><b>Mini taskbar</b>: push the pointer to the bottom edge.</sub>
 </div>
 
