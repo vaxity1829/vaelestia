@@ -1,0 +1,1032 @@
+﻿{
+    "components/AnchorAnim.qml":  {
+                                      "sha256":  "1dd659ebb0059c6e1ea44c18ace8c87495b562cbc35a87a1c7c7a3f5dcb2bd44",
+                                      "status":  "verbatim"
+                                  },
+    "components/Anim.qml":  {
+                                "sha256":  "e5501b5d9006aa0df8f5a367b2c48b6917c00a12b53d535ed0be00306d5c017f",
+                                "status":  "verbatim"
+                            },
+    "components/AnimLoader.qml":  {
+                                      "sha256":  "c5fa799daf6815ffb61419de42f45d5dae33d95b11824d0e739278a681b53f5d",
+                                      "status":  "verbatim"
+                                  },
+    "components/CAnim.qml":  {
+                                 "sha256":  "addd601b2db47648585e85685c88066065f865c8c17c8bfadf3ae8bd5846abe0",
+                                 "status":  "verbatim"
+                             },
+    "components/ClipRect.qml":  {
+                                    "sha256":  "f118427882c490a0fdb0740715ffbc62f13b574bad96d6bc80b29fe931c6cc03",
+                                    "status":  "verbatim"
+                                },
+    "components/Logo.qml":  {
+                                "sha256":  "d1d8e1eea679094b0ab556b66554caf138564e542750d01798e675c5bf6fa158",
+                                "status":  "verbatim"
+                            },
+    "components/MaterialIcon.qml":  {
+                                        "sha256":  "5c13be52ad907cf648b7655e35de877a66b30520b72f6baf33cbc724d60bd193",
+                                        "status":  "verbatim"
+                                    },
+    "components/ScreenState.qml":  {
+                                       "sha256":  "28e16bd26180b3fbe06b18cad5be3ee9ebaf1276d8d81762f6ba7bf3ef8c3e7c",
+                                       "status":  "verbatim"
+                                   },
+    "components/StateLayer.qml":  {
+                                      "sha256":  "97b15ef391941f9a6e83bbedb68cfd34f6aef3e8090b9c068864c2b3699412fc",
+                                      "status":  "verbatim"
+                                  },
+    "components/StyledRect.qml":  {
+                                      "sha256":  "2555d0dc4a18ec897238cc1594fbc4ab32522ad1ac09679337e2b5de25500f2d",
+                                      "status":  "verbatim"
+                                  },
+    "components/StyledText.qml":  {
+                                      "sha256":  "24d99b074634214d7250b9ea11ecb9e13aeaefc0b6534e6022d4ee13256b37db",
+                                      "status":  "verbatim"
+                                  },
+    "components/containers/StyledFlickable.qml":  {
+                                                      "sha256":  "f2696203e52bc58aa3a22c65035a99447c706281f20d51cf463f0155a00609f2",
+                                                      "status":  "verbatim"
+                                                  },
+    "components/containers/StyledListView.qml":  {
+                                                     "sha256":  "9e1a17037f448d4a0a135b8191ac03b8311ccfbfdbdfb767eba3856203e3de6e",
+                                                     "status":  "verbatim"
+                                                 },
+    "components/containers/StyledWindow.qml":  {
+                                                   "sha256":  "d5ef6a6a82920216936e5c72fc98d804828887ee2eba64c999682cbbe05e7383",
+                                                   "status":  "verbatim"
+                                               },
+    "components/containers/VerticalFadeFlickable.qml":  {
+                                                            "sha256":  "6ef86148b5d06a627d56ca9b34ae061e079e7f47202642cf49020bd57397937d",
+                                                            "status":  "verbatim"
+                                                        },
+    "components/containers/VerticalFadeListView.qml":  {
+                                                           "sha256":  "d71f83354964c6939c5a6162ce5a3b5e8ff53d4f1bcc2938afb68c7d00223f32",
+                                                           "status":  "verbatim"
+                                                       },
+    "components/controls/ButtonBase.qml":  {
+                                               "sha256":  "dc0ed4fb25056ff791e115100f823b024f7cae22607b69c1fbfd86059d4811b9",
+                                               "status":  "verbatim"
+                                           },
+    "components/controls/CircularIndicator.qml":  {
+                                                      "sha256":  "36b5e01a2b673adf6a8d5e2b5bdfc7617290913574514305fe722bcc7164f223",
+                                                      "status":  "verbatim"
+                                                  },
+    "components/controls/CircularProgress.qml":  {
+                                                     "sha256":  "bc3149a4bb55ced00284753edef93a6207ebd2c9d9d81e7539f41acd882f59c3",
+                                                     "status":  "verbatim"
+                                                 },
+    "components/controls/CustomMouseArea.qml":  {
+                                                    "sha256":  "d558f65cd6614bdb299c35309aef6fea9fb86a910149a7f1add37298b8caad71",
+                                                    "status":  "verbatim"
+                                                },
+    "components/controls/FilledSlider.qml":  {
+                                                 "sha256":  "8f29f4b44146ece7f6faecd347b452fc21c25dce96a2204392f32155543eba11",
+                                                 "status":  "verbatim"
+                                             },
+    "components/controls/IconButton.qml":  {
+                                               "sha256":  "a9f80920feecdaad48508d4b064c14d678b3aa5ff984938c9c0d59bf17e54419",
+                                               "status":  "verbatim"
+                                           },
+    "components/controls/IconTextButton.qml":  {
+                                                   "sha256":  "1b95cc70255e497a4b029e110d1f36c2b3562cca7caf60afe058fd69f06fd08b",
+                                                   "status":  "verbatim"
+                                               },
+    "components/controls/LoadingIndicator.qml":  {
+                                                     "sha256":  "6693ec61e1d09d4340bc7dd4e839891a750b82cabd3adecee04302f3d3985963",
+                                                     "status":  "verbatim"
+                                                 },
+    "components/controls/Menu.qml":  {
+                                         "sha256":  "2f26ae4452ff0c4626b2f09b2f232202020266f35aad27018f1d0f7407843999",
+                                         "status":  "verbatim"
+                                     },
+    "components/controls/MenuItem.qml":  {
+                                             "sha256":  "adf06df4e6f5d9e96c6135ae47a41c1056c20ebe01ef85e2ef82dbe6d39f6f29",
+                                             "status":  "verbatim"
+                                         },
+    "components/controls/SearchBar.qml":  {
+                                              "sha256":  "6597f6cb031e9684b19b411da26aa053812c103c6dafe447d2a0c5e21acf3adc",
+                                              "status":  "verbatim"
+                                          },
+    "components/controls/SplitButton.qml":  {
+                                                "sha256":  "356652af2e070e1879116d9d636bbff88a66a3619a16d23a26ecc7b7e0edf0e3",
+                                                "status":  "verbatim"
+                                            },
+    "components/controls/StyledProgressBar.qml":  {
+                                                      "sha256":  "91fed597724dfe0cac8cf460d77934cf53d54bc44b0d0cf280d09e505c327dbf",
+                                                      "status":  "verbatim"
+                                                  },
+    "components/controls/StyledRadioButton.qml":  {
+                                                      "sha256":  "e31ab665c60620a9ec0d3590848d4f1bf8fa0bac4cb12c53f5a5bae453fce855",
+                                                      "status":  "verbatim"
+                                                  },
+    "components/controls/StyledScrollBar.qml":  {
+                                                    "sha256":  "9a071f445dae742fe2f515358f98f28b0ed643d64f47549b6a3037efafa51185",
+                                                    "status":  "verbatim"
+                                                },
+    "components/controls/StyledSlider.qml":  {
+                                                 "sha256":  "76235c4b1407ec1e1770bfc3a8258377fa65df4f5fa6afcf409473acd1ce62d1",
+                                                 "status":  "verbatim"
+                                             },
+    "components/controls/StyledSpinBox.qml":  {
+                                                  "sha256":  "7f62267d96bd190d392a217fa3ba62fc0d8a107a3d04ad3542e98de5136d2b50",
+                                                  "status":  "verbatim"
+                                              },
+    "components/controls/StyledSwitch.qml":  {
+                                                 "sha256":  "0c5fdbc5b79b3637c50efc8a4f5a55836ba523305bd9de5a0e5a2e3bd5c5a9ac",
+                                                 "status":  "verbatim"
+                                             },
+    "components/controls/StyledTextField.qml":  {
+                                                    "sha256":  "9c29beac0b8e99516a5a0b8face5bce6e555096aaf5f5ddbda9e53bd6d5567b6",
+                                                    "status":  "verbatim"
+                                                },
+    "components/controls/TextButton.qml":  {
+                                               "sha256":  "713e6d7ab41917bef1bb5fa16e6b6c338069634c114b423365be5c5adebaaad0",
+                                               "status":  "verbatim"
+                                           },
+    "components/controls/TextFieldBase.qml":  {
+                                                  "sha256":  "c4c87890f9377510dd5bb5aa11d4b7c97e8a5fead317709276214dd1c2336360",
+                                                  "status":  "verbatim"
+                                              },
+    "components/effects/ColouredIcon.qml":  {
+                                                "sha256":  "c9539f5d4f2587fec01da20a040d9e54e5b58e81f057a23aefa1974093c2bf37",
+                                                "status":  "verbatim"
+                                            },
+    "components/effects/Colouriser.qml":  {
+                                              "sha256":  "4613f7e843eacaf89571e93f8d2945ab13faa24f02e61f5e9082339b660838fd",
+                                              "status":  "verbatim"
+                                          },
+    "components/effects/Elevation.qml":  {
+                                             "sha256":  "7f1ce4e28ca296b731372cae2496a229c0ba2719cee010cdd3fd2cc6133f39a9",
+                                             "status":  "verbatim"
+                                         },
+    "components/effects/Mask.qml":  {
+                                        "sha256":  "bd737e470d5c61fd919f3c4a89a56f7f3ca1d9c3f69e317ddcc0a06aac8759ae",
+                                        "status":  "verbatim"
+                                    },
+    "components/filedialog/CurrentItem.qml":  {
+                                                  "sha256":  "fa7b49080c62ed8db3b3c4a9960517e5138a31a95f2d59cd1189e2842f00b2cc",
+                                                  "status":  "verbatim"
+                                              },
+    "components/filedialog/DialogButtons.qml":  {
+                                                    "sha256":  "9478339bf16066f40ab8a6207a6bfc4eee306580a905e0178a8e6313db3d4482",
+                                                    "status":  "verbatim"
+                                                },
+    "components/filedialog/FileDialog.qml":  {
+                                                 "sha256":  "b7d651b44e1339b3fffe017fc096054506b81aed14fd089fb17c1433795c9690",
+                                                 "status":  "verbatim"
+                                             },
+    "components/filedialog/FolderContents.qml":  {
+                                                     "sha256":  "6080fc02815e719eb0229164dd3b06d7b066ab4156102d35c4ada17a0384e8fd",
+                                                     "status":  "verbatim"
+                                                 },
+    "components/filedialog/HeaderBar.qml":  {
+                                                "sha256":  "4fee4c5eac0d52bcb4063af2e10436466bd68979f85d2a55e89cab1b5d4724f6",
+                                                "status":  "verbatim"
+                                            },
+    "components/filedialog/Sidebar.qml":  {
+                                              "sha256":  "d9dbfe267c9572857afa21cf6dc0f40b894e490ead41059615c68b9cd4e83756",
+                                              "status":  "verbatim"
+                                          },
+    "components/filedialog/Sizes.qml":  {
+                                            "sha256":  "f904eded531175cc21068848c7b1333690dc7770f2506939ae4dd803ef215744",
+                                            "status":  "verbatim"
+                                        },
+    "components/images/FadeImage.qml":  {
+                                            "sha256":  "66bd24e49e188f3388e4fc708aeb5f4b302fa27961c9a8ad2e5c0d86dab95c5a",
+                                            "status":  "verbatim"
+                                        },
+    "components/misc/CustomShortcut.qml":  {
+                                               "sha256":  "e19f61b88e16f14902385b865b9c43a29d5444f4d72c82e9cccd90ff48e8ab28",
+                                               "status":  "verbatim"
+                                           },
+    "components/misc/Ref.qml":  {
+                                    "sha256":  "6d1ecab07d42502a9e960ee8c42b4c65c34af3d0fabaddab05ea97ff8b663d23",
+                                    "status":  "verbatim"
+                                },
+    "components/widgets/CoverArt.qml":  {
+                                            "sha256":  "7a1ba3e0c4d03566dbaf7fd62963715e35298422dad1f00761d341fd15edb810",
+                                            "status":  "verbatim"
+                                        },
+    "components/widgets/ExtraIndicator.qml":  {
+                                                  "sha256":  "08b045fec9d18050e5f044d50a91b558b1ce8e128df2adbd2b7af570c5dab59f",
+                                                  "status":  "verbatim"
+                                              },
+    "components/widgets/WallpaperImpl.qml":  {
+                                                 "sha256":  "0898ddcff9923b19aa660ad8e408941134518650c476341336732821f99b4ac4",
+                                                 "status":  "verbatim"
+                                             },
+    "components/widgets/WavyTopRect.qml":  {
+                                               "sha256":  "f8a881c23ff396166fd28a8c99e8d1267fc6ce18856c1359af61d92cfca91351",
+                                               "status":  "verbatim"
+                                           },
+    "utils/Icons.qml":  {
+                            "sha256":  "717b8043e1e09715c1fb670e241357d8f433b7334ebf73e7da302b7fe86c9e43",
+                            "status":  "verbatim"
+                        },
+    "utils/Images.qml":  {
+                             "sha256":  "2749dc02e0c44685516d7d80d5f3514cf614e3cd3b2f06933531d1440b9aab16",
+                             "status":  "verbatim"
+                         },
+    "utils/NetworkConnection.qml":  {
+                                        "sha256":  "f3db169db7e395a31875c7dc7a891327852bd0fc66b4fd5f2d0c25a0b825506e",
+                                        "status":  "verbatim"
+                                    },
+    "utils/Paths.qml":  {
+                            "sha256":  "ed520fa859ec09c2f3d4a9772d823cddee8b7205636af86aaeb7a78b6bba3e56",
+                            "status":  "verbatim"
+                        },
+    "utils/Searcher.qml":  {
+                               "sha256":  "34345a3644999e2219dc64dc867241436e866ae68dfa173e6b5d259c3040df64",
+                               "status":  "verbatim"
+                           },
+    "utils/Strings.qml":  {
+                              "sha256":  "6d409324c9c2a5e0b7925f7bd118bf4c2015c24d78230269ba8cd29f902cdd20",
+                              "status":  "verbatim"
+                          },
+    "utils/SysInfo.qml":  {
+                              "sha256":  "fa52c9fa4b0dadf7f70b7768f93199d00926f9298697ae1b7668dcf58252ac9e",
+                              "status":  "verbatim"
+                          },
+    "utils/scripts/fuzzysort.js":  {
+                                       "sha256":  "c86bd4c6f488dd10af40333c4ee9fdfab9c45c807f0cb19aab1849853ef8efe5",
+                                       "status":  "verbatim"
+                                   },
+    "utils/scripts/fzf.js":  {
+                                 "sha256":  "79abba38d5c91ab856051cb70d4249efc5c26d1f5881f7a4d9b43dc54be48956",
+                                 "status":  "verbatim"
+                             },
+    "services/Audio.qml":  {
+                               "sha256":  "ec067ee139e4157206d2de3457f4790180042ee96e27d10524daa5325f5fc553",
+                               "status":  "verbatim"
+                           },
+    "services/Brightness.qml":  {
+                                    "sha256":  "ef5e98e9d3a64987808fe2eef7878bb45e7ce8b62210f4b747802bef17d3e176",
+                                    "status":  "verbatim"
+                                },
+    "services/Colours.qml":  {
+                                 "sha256":  "e6f70df2451b4256f1d7c036000d76b5cf0a8a64d0669d4a147d4ea124fa1cdc",
+                                 "status":  "verbatim"
+                             },
+    "services/Hypr.qml":  {
+                              "sha256":  "53983faf06f1900b1e26cc069269e21703c099a9659fbf92defd337fac768286",
+                              "status":  "verbatim"
+                          },
+    "services/Nmcli.qml":  {
+                               "sha256":  "0555498d1b367189ef23ab2b49f85256bd3d28f6523645de030f2f90c27635ae",
+                               "status":  "verbatim"
+                           },
+    "services/NotifData.qml":  {
+                                   "sha256":  "cc54dcc5a27a20ea08cc914b323670035ccc7a8ad3bbfbac9a00cbe47fef6c73",
+                                   "status":  "verbatim"
+                               },
+    "services/Notifs.qml":  {
+                                "sha256":  "ff3f2e6cf543112ddc58d488844883d35c0239234b92936304b17346621e25e0",
+                                "status":  "verbatim"
+                            },
+    "services/Players.qml":  {
+                                 "sha256":  "898b9079a2a50a4f017eae21e64885dc0425b912ac8c2e51fb7748dbc47aa5bb",
+                                 "status":  "verbatim"
+                             },
+    "services/Recorder.qml":  {
+                                  "sha256":  "c573a4e98aef3d3000c36d40be1438e24ed119dc5e4e2b9021d1db921770cf51",
+                                  "status":  "verbatim"
+                              },
+    "services/Screens.qml":  {
+                                 "sha256":  "84261ce09cdf589b0604315fd44839ad4144f71e34f4e70e2203b61eb20d55fe",
+                                 "status":  "verbatim"
+                             },
+    "services/ShellState.qml":  {
+                                    "sha256":  "9dd6cde521cda3c2f67135f743a6e139d16c2d3d53c62eeb8dc0b352cc27721b",
+                                    "status":  "verbatim"
+                                },
+    "services/Time.qml":  {
+                              "sha256":  "bf73b59e9808236276a81557573dba61b7128145f56813680712259e81688319",
+                              "status":  "verbatim"
+                          },
+    "services/VPN.qml":  {
+                             "sha256":  "d748a4d682a74a523196af400e0c361306020242220cd76d826653216bf0c9b1",
+                             "status":  "verbatim"
+                         },
+    "services/Wallpapers.qml":  {
+                                    "sha256":  "7fa8fa0a84baf9caa4a71303aed3c6cad2baa5f02f1d5c2b0b7442ffe320c57d",
+                                    "status":  "verbatim"
+                                },
+    "services/Weather.qml":  {
+                                 "sha256":  "ae44129da034e195912b02895086df8f7585c342132c881aa222cd016c0d848f",
+                                 "status":  "verbatim"
+                             },
+    "daemons/BatteryMonitor.qml":  {
+                                       "sha256":  "f41c9fd59fd0f2322aa7cb6667004d80780f1dd6f7aee3233d1491d1cfdb2118",
+                                       "status":  "verbatim"
+                                   },
+    "daemons/GameMode.qml":  {
+                                 "sha256":  "1ad554c817b9fa15a0f38c1d863156f2b658d5f8e2df26407c6b240bbcd4bd96",
+                                 "status":  "verbatim"
+                             },
+    "daemons/IdleInhibit.qml":  {
+                                    "sha256":  "53db7df5c8add1569bef60be35657265e9864d2b9088c05915c1aae7e2223c6a",
+                                    "status":  "verbatim"
+                                },
+    "daemons/IdleMonitors.qml":  {
+                                     "sha256":  "474b50a60365cc277ffd2991cba68bcf56a0e7b238055ff978fe01ff61bdd2c0",
+                                     "status":  "verbatim"
+                                 },
+    "daemons/Shortcuts.qml":  {
+                                  "sha256":  "e2ae28c92993c56ce5c5b43d308f508406d58126f7595cf81bf337ad37e19f0c",
+                                  "status":  "verbatim"
+                              },
+    "modules/background/Background.qml":  {
+                                              "sha256":  "4e868347868b84dbbc37bfa32be5a3dfd7d4ccae87f152115f5258833abe0579",
+                                              "status":  "verbatim"
+                                          },
+    "modules/background/DesktopClock.qml":  {
+                                                "sha256":  "2b2d520350d1f5086e1dfc8904ce62d488885d1f80bc836725450f3b0f3741a5",
+                                                "status":  "verbatim"
+                                            },
+    "modules/background/Visualiser.qml":  {
+                                              "sha256":  "0cc2ba8d6e94384b42f3e33521761d57ecf205fad60070b0942e7e9dc5d8afee",
+                                              "status":  "verbatim"
+                                          },
+    "modules/background/Wallpaper.qml":  {
+                                             "sha256":  "55c7331581ec2e164a662b9f834af16aaf16e1110c98f579d53801f404b70b84",
+                                             "status":  "verbatim"
+                                         },
+    "modules/bar/Bar.qml":  {
+                                "sha256":  "c1357a28c9d4306b7f372fffb2433d594801c9083d2a7b88d5bee7d6513df820",
+                                "status":  "verbatim"
+                            },
+    "modules/bar/BarWrapper.qml":  {
+                                       "sha256":  "102f8145ab95c81ef9054b3f1b2f25647026e4ebbdc17bbdcd25c5ab6362f3fe",
+                                       "status":  "verbatim"
+                                   },
+    "modules/bar/components/ActiveWindow.qml":  {
+                                                    "sha256":  "1cda2f1cb4d63dc2a06c7f362facd72bfff47b4a7aec2787a22925fb85f92fe7",
+                                                    "status":  "verbatim"
+                                                },
+    "modules/bar/components/Clock.qml":  {
+                                             "sha256":  "5ce72b2e7ba06760221d873df780305e138b414768e696d04119e660fff3f96b",
+                                             "status":  "verbatim"
+                                         },
+    "modules/bar/components/OsIcon.qml":  {
+                                              "sha256":  "385d89dfb24463a8e257173aaf2858ddec0cb4567fb469bd927353dac358b312",
+                                              "status":  "verbatim"
+                                          },
+    "modules/bar/components/Power.qml":  {
+                                             "sha256":  "19f67e760f74aef95957a29ec4fc03326ed1cd4b6a48cb04407b3d6503108423",
+                                             "status":  "verbatim"
+                                         },
+    "modules/bar/components/StatusIcons.qml":  {
+                                                   "sha256":  "3f0e7422a75b49ec3d2c1d07c01bd04a816f037c60dd38861b7d583f0a459c69",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/bar/components/Tray.qml":  {
+                                            "sha256":  "c639c32f1ad085bced61d11bba6252f07a0e74838f79fb3b4fa50673c15a695f",
+                                            "status":  "verbatim"
+                                        },
+    "modules/bar/components/TrayItem.qml":  {
+                                                "sha256":  "6bffd9e174ad57a487f3b05d5ceca5b152658a540da06c824f021205b4ac4366",
+                                                "status":  "verbatim"
+                                            },
+    "modules/bar/components/status/BatteryStatus.qml":  {
+                                                            "sha256":  "9a70c41bf3981b19502604893f1e193d730a472facc514507a6c740c124cee38",
+                                                            "status":  "verbatim"
+                                                        },
+    "modules/bar/components/status/BluetoothStatus.qml":  {
+                                                              "sha256":  "5dd2c227b523911e1957539913b8ae338b45a993a2c34070ebbca22c2dd190da",
+                                                              "status":  "verbatim"
+                                                          },
+    "modules/bar/components/status/LockStatus.qml":  {
+                                                         "sha256":  "08b55636631db9fb1d076f38d0e4fb4258c3ec650f48c65dfa509b9ec785f1e1",
+                                                         "status":  "verbatim"
+                                                     },
+    "modules/bar/components/workspaces/ActiveIndicator.qml":  {
+                                                                  "sha256":  "caafc6321a8ae41858e0d2659fe1a3f72c7a2646a18dce876e655cdc3d9f6d0a",
+                                                                  "status":  "verbatim"
+                                                              },
+    "modules/bar/components/workspaces/GapMarkers.qml":  {
+                                                             "sha256":  "07dc03901b1ef00147e2e64a1ea621d36a91409a68db688b27ded265a83b3eb8",
+                                                             "status":  "verbatim"
+                                                         },
+    "modules/bar/components/workspaces/OccupiedBg.qml":  {
+                                                             "sha256":  "474a633e4c627e10cb02eb45ab08a9450d141ae17740de9456c99516241d008a",
+                                                             "status":  "verbatim"
+                                                         },
+    "modules/bar/components/workspaces/SpecialWorkspaces.qml":  {
+                                                                    "sha256":  "b13a8881b60e1c844eefc42bbc21a34280f8e50a073a9fe3f4bf5ce450e31475",
+                                                                    "status":  "verbatim"
+                                                                },
+    "modules/bar/components/workspaces/Workspace.qml":  {
+                                                            "sha256":  "b150ff8241fcaf7ca86651f238704b679ea835a3a65420fc7e1129c97abd1b8a",
+                                                            "status":  "verbatim"
+                                                        },
+    "modules/bar/components/workspaces/Workspaces.qml":  {
+                                                             "sha256":  "48dd34067656b1ff2ea99885c449c1ebfe43cdb0d559ab270c7c9d4d75a25e3e",
+                                                             "status":  "verbatim"
+                                                         },
+    "modules/bar/popouts/ActiveWindow.qml":  {
+                                                 "sha256":  "2b0bc51ed4940db6b613a864aa9f0e0abc399e3297e73904614e6bbdd8eded6e",
+                                                 "status":  "verbatim"
+                                             },
+    "modules/bar/popouts/AudioPopout.qml":  {
+                                                "sha256":  "386e562503392b6a580c7f6a4cf1b8e95be12632cb838dce9ac75fdbec28dc04",
+                                                "status":  "verbatim"
+                                            },
+    "modules/bar/popouts/Battery.qml":  {
+                                            "sha256":  "3ffb052f2b68f58b782d86cab6e9290ef60aaee4ccbdca77aebb9bf3accc8faf",
+                                            "status":  "verbatim"
+                                        },
+    "modules/bar/popouts/Bluetooth.qml":  {
+                                              "sha256":  "e30cd6c49cbdb220676e4ac12b29725ef9a6da78501d6853cc9abb0ee59a86a4",
+                                              "status":  "verbatim"
+                                          },
+    "modules/bar/popouts/ClipWrapper.qml":  {
+                                                "sha256":  "8e8baaa611dd5363906b70df809d748922d2d44cc0b61e72734d2ecab064f6d0",
+                                                "status":  "verbatim"
+                                            },
+    "modules/bar/popouts/Content.qml":  {
+                                            "sha256":  "d9be2c5726a63dbc78ce355a7b67f8a3b177b45ea051056d4f918f5bf960b81d",
+                                            "status":  "verbatim"
+                                        },
+    "modules/bar/popouts/LockStatus.qml":  {
+                                               "sha256":  "3d36cdcc4b992d30901ba1da5fa3f713b455472cd6831704dfc77f433d680f31",
+                                               "status":  "verbatim"
+                                           },
+    "modules/bar/popouts/Network.qml":  {
+                                            "sha256":  "512c07f7279917f3a3a0925a91e487e4746522c6a0e1358b6256ca73b4656227",
+                                            "status":  "verbatim"
+                                        },
+    "modules/bar/popouts/PopoutState.qml":  {
+                                                "sha256":  "de8f98af165ff3921266e611081ff642c33fa9de74deab017df44f4467d8e183",
+                                                "status":  "verbatim"
+                                            },
+    "modules/bar/popouts/TrayMenu.qml":  {
+                                             "sha256":  "4f9dd36ab57b27db8b600035007d77ae8e5105f023c163c672a24c49b796bc2f",
+                                             "status":  "verbatim"
+                                         },
+    "modules/bar/popouts/WirelessPassword.qml":  {
+                                                     "sha256":  "e55f0dd46f6c0cd78772bb759b85834559df6ebfbcd2538e6582a709c7eaf9a8",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/bar/popouts/Wrapper.qml":  {
+                                            "sha256":  "caac96ae878cc425541aab6a1d07e332f78654ad26f61c5e5319017b3dcaade6",
+                                            "status":  "verbatim"
+                                        },
+    "modules/bar/popouts/kblayout/KbLayout.qml":  {
+                                                      "sha256":  "34ba19d62315acf0cfbb471755e5ab7214f4e5e6385013134a3987c4161e97ef",
+                                                      "status":  "verbatim"
+                                                  },
+    "modules/bar/popouts/kblayout/KbLayoutModel.qml":  {
+                                                           "sha256":  "ef74d668c2c636bff7b6ee91831de201a84b7f24070cc6075c85ad9a17432a1c",
+                                                           "status":  "verbatim"
+                                                       },
+    "modules/dashboard/Content.qml":  {
+                                          "sha256":  "c2f352e0be700eb7713f09a4638846d763d3711eb6aee625c9a8cbc997fa8759",
+                                          "status":  "verbatim"
+                                      },
+    "modules/dashboard/Dash.qml":  {
+                                       "sha256":  "e9a643bb14e2e8e94889fedd78879390baa00d3ef078564ceb2570fccc9d532f",
+                                       "status":  "verbatim"
+                                   },
+    "modules/dashboard/Media.qml":  {
+                                        "sha256":  "ada8bd37a0b8a327933677cd6697b4f6a388fd74e4639845f8b6a18f57e485ac",
+                                        "status":  "verbatim"
+                                    },
+    "modules/dashboard/Performance.qml":  {
+                                              "sha256":  "76d02a44c371ff4d78980c85cf3f2f0ef5a856ba9c91cf4515b52be72bb3fe8e",
+                                              "status":  "verbatim"
+                                          },
+    "modules/dashboard/Tabs.qml":  {
+                                       "sha256":  "5529a2ae8e1355c4edfcb48c2d47808b09fcbb2d8e443ee7b65e25f583656380",
+                                       "status":  "verbatim"
+                                   },
+    "modules/dashboard/WeatherTab.qml":  {
+                                             "sha256":  "af408412cec42be7d614d35788fa90a3ea9e5c7f79d37e8732bb06c83ff7f8c0",
+                                             "status":  "verbatim"
+                                         },
+    "modules/dashboard/Wrapper.qml":  {
+                                          "sha256":  "12010c510d36f21706910327ca1ee5bd37c1ca0a5151d59e032463d986a3da49",
+                                          "status":  "verbatim"
+                                      },
+    "modules/dashboard/dash/Calendar.qml":  {
+                                                "sha256":  "bdac568d823f1b3b6bc61a7c59ba27d4478b78a9bbb31647dd77df51c58644de",
+                                                "status":  "verbatim"
+                                            },
+    "modules/dashboard/dash/DateTime.qml":  {
+                                                "sha256":  "99e25ac97663a3f355586ea64ee73a8283ab94de97a503cb59fd4a2e69547441",
+                                                "status":  "verbatim"
+                                            },
+    "modules/dashboard/dash/Media.qml":  {
+                                             "sha256":  "9f09f4c93d583c66f40b1327fc64efc5471167f251860e489ab6ebbfcc75b8c3",
+                                             "status":  "verbatim"
+                                         },
+    "modules/dashboard/dash/Resources.qml":  {
+                                                 "sha256":  "2c371020b16df464f2b3b4c50894799160c31bc38e9430bf025ad68870e354b7",
+                                                 "status":  "verbatim"
+                                             },
+    "modules/dashboard/dash/SmallWeather.qml":  {
+                                                    "sha256":  "9dcee2b9f88d52c2788b0a443f80439e99c0465400d4ffafe1af13dee0269cc2",
+                                                    "status":  "verbatim"
+                                                },
+    "modules/dashboard/dash/User.qml":  {
+                                            "sha256":  "21c4b3ed412cef72cfd3baf4c597f7cd1034bbf5738e8247697915689e1c4db1",
+                                            "status":  "verbatim"
+                                        },
+    "modules/dashboard/media/BackgroundShapes.qml":  {
+                                                         "sha256":  "c8b9814a707db0b181d6d8c6ec9911469999cf973921bafd51e55c00c0551db7",
+                                                         "status":  "verbatim"
+                                                     },
+    "modules/dashboard/media/CoverVisualiser.qml":  {
+                                                        "sha256":  "fd1dbbca6c6f547b22b14e0d276fb0ae9091a9227de1c8a43976e17e4a7af447",
+                                                        "status":  "verbatim"
+                                                    },
+    "modules/dashboard/media/Details.qml":  {
+                                                "sha256":  "06d4b2ab6f09055d7ba7e8d140e93d356bbbe4e14c561033c7aff3aae8a48230",
+                                                "status":  "verbatim"
+                                            },
+    "modules/dashboard/media/LyricList.qml":  {
+                                                  "sha256":  "e9c747b95cca619d825ddb8075edb3c5cba3cf10fc14e15f66889776cee2cebe",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/dashboard/media/LyricsAndSelector.qml":  {
+                                                          "sha256":  "c2ded09094fe5b59ee13b599696de615dee8db39e8d6a861375c323a8fe7afed",
+                                                          "status":  "verbatim"
+                                                      },
+    "modules/dashboard/media/LyricsInfo.qml":  {
+                                                   "sha256":  "21a437979bb987d9e04dce590ace84d1cb0b979d1234f35bf3c77bf5cdd24f27",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/dashboard/performance/BatteryTank.qml":  {
+                                                          "sha256":  "7b55568d37f554f3422417321362f9cd8ce18716d2f5263d270e68e9b0fbdab9",
+                                                          "status":  "verbatim"
+                                                      },
+    "modules/dashboard/performance/HeroCard.qml":  {
+                                                       "sha256":  "9aadcda11b80d98552c31ae68e266343953e770b5532013e5f4e14c8483d1883",
+                                                       "status":  "verbatim"
+                                                   },
+    "modules/dashboard/performance/MemoryCard.qml":  {
+                                                         "sha256":  "fa16adc7dc21abaeb17ca879f09c84b2b525c33ce3319ec758567c91ab299775",
+                                                         "status":  "verbatim"
+                                                     },
+    "modules/dashboard/performance/NetworkCard.qml":  {
+                                                          "sha256":  "3964b204941ff408c551ed66bbd737b058a96b4d19e0ee3e3edc59b65148d036",
+                                                          "status":  "verbatim"
+                                                      },
+    "modules/dashboard/performance/StorageCard.qml":  {
+                                                          "sha256":  "eac0a1676c5873c2c4e735de878cc24da69709bfd96795baa7ec18e8757b510a",
+                                                          "status":  "verbatim"
+                                                      },
+    "modules/drawers/ContentWindow.qml":  {
+                                              "sha256":  "a93c6f9ae74be6dc056bd8b21985b21a121665cde7cd918c0a7a5aba7a4a187d",
+                                              "status":  "verbatim"
+                                          },
+    "modules/drawers/Drawers.qml":  {
+                                        "sha256":  "70d016f533a29cef75113e5038d8471786949abe4f3194b4f510cd7f6a7fdf50",
+                                        "status":  "verbatim"
+                                    },
+    "modules/drawers/Exclusions.qml":  {
+                                           "sha256":  "9b09b8cdf42d68b586b4a42696f4a5b7b27d870a7b88c36b091702d991e6530c",
+                                           "status":  "verbatim"
+                                       },
+    "modules/drawers/Interactions.qml":  {
+                                             "sha256":  "c84e94c17fca3e4fb147dbb8513d2f48278b132aaf9ba63669c251212c73aaaf",
+                                             "status":  "verbatim"
+                                         },
+    "modules/drawers/Panels.qml":  {
+                                       "sha256":  "3dc54cdb036e0e92f707c36802c279b7cf13260fbcfd1989c46258fbdfdcb886",
+                                       "status":  "verbatim"
+                                   },
+    "modules/drawers/Regions.qml":  {
+                                        "sha256":  "a7210694cce22c1b437bd4e8ab1ed240e3cb34e8d9ea3a71b14e07392a01c853",
+                                        "status":  "verbatim"
+                                    },
+    "modules/launcher/AppList.qml":  {
+                                         "sha256":  "fd4580eb1a099c906578422fd9a42b28f80778578114a0204c7c1aff60ec69f4",
+                                         "status":  "verbatim"
+                                     },
+    "modules/launcher/Content.qml":  {
+                                         "sha256":  "12ab954f6e4dc3fb4942093256cdf98606910130ae8417a524edea30085a0b08",
+                                         "status":  "verbatim"
+                                     },
+    "modules/launcher/ContentList.qml":  {
+                                             "sha256":  "641332bda0ea18d9e9185b39516ab699cc4e78a54f17da068c5e6dc3ddabdf63",
+                                             "status":  "verbatim"
+                                         },
+    "modules/launcher/WallpaperList.qml":  {
+                                               "sha256":  "626b52f65b2e666aa578ea4b62e404a1931bea5b38475ff46e8a9cf776bdee57",
+                                               "status":  "verbatim"
+                                           },
+    "modules/launcher/Wrapper.qml":  {
+                                         "sha256":  "b948ca6964a07d8a7030dba14faabc8277fb7f16f823293208f8923b0ecdea24",
+                                         "status":  "verbatim"
+                                     },
+    "modules/launcher/items/ActionItem.qml":  {
+                                                  "sha256":  "28e30bd181984838d8ec7d4a9ffb3f28ec9881d5002a0a5077044780eb30f6ce",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/launcher/items/AppItem.qml":  {
+                                               "sha256":  "dd83741c67f29be1ecef8af070270d4f13366de6460b2dc532e6cb7ca2e90c38",
+                                               "status":  "verbatim"
+                                           },
+    "modules/launcher/items/CalcItem.qml":  {
+                                                "sha256":  "941f5a448c9aa4bd8c81ed6c2a3adc3087a5473fe274ebb61dfce8d621492e3e",
+                                                "status":  "verbatim"
+                                            },
+    "modules/launcher/items/SchemeItem.qml":  {
+                                                  "sha256":  "d12b96d890283fca5e39d81b22f554d56784bd1263f9e5eae4174ea68f99a8ce",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/launcher/items/VariantItem.qml":  {
+                                                   "sha256":  "f90cb75d432677053c9a384588729240cf6130c2aeb54a18e421924196a4b899",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/launcher/items/WallpaperItem.qml":  {
+                                                     "sha256":  "f0e5bfdde3632d2f991a4b02752d3f7b6c539133271a4acdf73dde788121028d",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/launcher/services/Actions.qml":  {
+                                                  "sha256":  "6e11a7e41e96faeb2dbe9eb475a4b0be0c7b2479a18c5950716642fa63aab28a",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/launcher/services/Apps.qml":  {
+                                               "sha256":  "ee71d8142c1b08e50eddcc69cf3575313b8c73d84f8021c341ada35a898c4fa8",
+                                               "status":  "verbatim"
+                                           },
+    "modules/launcher/services/M3Variants.qml":  {
+                                                     "sha256":  "9573542d4f8017389ecc7863c760bcf1a62d1a3d55e4628276ae21899d094d1a",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/launcher/services/Schemes.qml":  {
+                                                  "sha256":  "f0da31d84ed993cb40619436e97aa4882a114ad21ad9502f56c4089c016575dd",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/nexus/NavPane.qml":  {
+                                      "sha256":  "666aee55a0027bbdc0f630f7fbd06bde81865555a9e6bd5e62fbd465c4a9d05b",
+                                      "status":  "verbatim"
+                                  },
+    "modules/nexus/Nexus.qml":  {
+                                    "sha256":  "fd3562c67c52451acbcff80b75651f2f8318ec5e25d55fdba3d9451bb2755be0",
+                                    "status":  "verbatim"
+                                },
+    "modules/nexus/NexusState.qml":  {
+                                         "sha256":  "451331cb09609b5f7426e957d4a9533fa6a8a131984f6677af3fbb51aa9e62c7",
+                                         "status":  "verbatim"
+                                     },
+    "modules/nexus/PageCompRegistry.qml":  {
+                                               "sha256":  "643376b45ee5f423f36ea0a5b17310d4674c2a6e9246d58d5f1a92aa294591b1",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/PageRegistry.qml":  {
+                                           "sha256":  "d9d44033b84f97a720cceb6b2fb98a98e04bcc8573d1b2f48809c6f3ef7719e6",
+                                           "status":  "verbatim"
+                                       },
+    "modules/nexus/Pages.qml":  {
+                                    "sha256":  "16e332c48968d7906a8a52eb5010fe280b3d186972b5b801a60386093fb55a66",
+                                    "status":  "verbatim"
+                                },
+    "modules/nexus/WindowFactory.qml":  {
+                                            "sha256":  "16c98e0864f6a3746e5df7e14c5c6ced294760c56652edafe2d668e1011fb4b6",
+                                            "status":  "verbatim"
+                                        },
+    "modules/nexus/common/AnimatedLogo.qml":  {
+                                                  "sha256":  "ed3d28ef507bac2e8340b72a578d127be0f9b24e2eb1096941970b247c446e0c",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/nexus/common/AudioDeviceList.qml":  {
+                                                     "sha256":  "5d2e8e8d576663459f15879dc72339d034493404221d3174d7a04808580a2e8a",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/nexus/common/BlobPopup.qml":  {
+                                               "sha256":  "74043f3ea52c5bd285eeb20b258fe4bfef28996cd93cc6c28cc59a2a8ee5a137",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/common/ConnectedRect.qml":  {
+                                                   "sha256":  "e4c61304229a86e055cfdbc4ed06dc6a19ddbbb3812a1bebe203b249d0e0ee8c",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/nexus/common/DialogRowButton.qml":  {
+                                                     "sha256":  "c339253107599934c680384d457933c1a2fd29762e6ae67e84c62550e31a589c",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/nexus/common/DialogSelectButton.qml":  {
+                                                        "sha256":  "3a0573d08ae50bae2d763ee08f6396f19b3bba2e6c45e46ff8d27c8e5afe5148",
+                                                        "status":  "verbatim"
+                                                    },
+    "modules/nexus/common/EthernetSection.qml":  {
+                                                     "sha256":  "cf0fc8b6cfca67ad699b658805890598ae07ad07a1c6e24f1c438a94701457ab",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/nexus/common/InfoRow.qml":  {
+                                             "sha256":  "bd1709ff9b60706efc2d362ba6cfb7ac811b8228ae7d7adae888484dc8aba573",
+                                             "status":  "verbatim"
+                                         },
+    "modules/nexus/common/ItemList.qml":  {
+                                              "sha256":  "a85c5d7f65fb9423ac895d99203ec842b9aaf5301c1b6e2929fc08da995bf567",
+                                              "status":  "verbatim"
+                                          },
+    "modules/nexus/common/ListEditor.qml":  {
+                                                "sha256":  "20d73914d4a56b32c61c4b276ddadb72072bada4d090c5d3b3c4bc180d419319",
+                                                "status":  "verbatim"
+                                            },
+    "modules/nexus/common/NavRow.qml":  {
+                                            "sha256":  "ee30369f4b8a57f3b9f671c18762914580f0792d40aa07acee44dabf0f1000a8",
+                                            "status":  "verbatim"
+                                        },
+    "modules/nexus/common/NetworkList.qml":  {
+                                                 "sha256":  "a907543307dafab859192e77a18aa677f42ef0e2a314662b962deb6a7fa7d9d7",
+                                                 "status":  "verbatim"
+                                             },
+    "modules/nexus/common/PageBase.qml":  {
+                                              "sha256":  "978f99f80c591fa844f092de8012dd4031d850947922817dfdd505c02fa9a1ce",
+                                              "status":  "verbatim"
+                                          },
+    "modules/nexus/common/PopupRow.qml":  {
+                                              "sha256":  "98b7f32842c7dbfdf7e33bac4ded932fb62095ad9c95dd87d7a043a4350200c7",
+                                              "status":  "verbatim"
+                                          },
+    "modules/nexus/common/RowButton.qml":  {
+                                               "sha256":  "7268cd6e7bd12ef13dc8c0562b64151daf19693bdf61d8f01d26de3e3ea6ef09",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/common/SectionHeader.qml":  {
+                                                   "sha256":  "f05e046b3963814c3489db9659ea7026ad1f019908ed1afdec66053e9e5646fb",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/nexus/common/SelectRow.qml":  {
+                                               "sha256":  "9f5512a610d74df25885aa9c6c33a423d2a0e388f2faf9906426bf3e243d0e1d",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/common/SliderRow.qml":  {
+                                               "sha256":  "f99d34a1f610acf766fd03543e719dcb12615cb20f9495df0cca78e5e5a57028",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/common/StackPage.qml":  {
+                                               "sha256":  "7bdf34a82f5b670d0bcaea4bd14e9eb761a2eb1d8d46c8ba68a15a8db5725468",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/common/StepperRow.qml":  {
+                                                "sha256":  "df3baef11229733744bd3c5a40373cdd1630416667e666b88cb54becc0e8af1a",
+                                                "status":  "verbatim"
+                                            },
+    "modules/nexus/common/TextFieldRow.qml":  {
+                                                  "sha256":  "ecb3e008d7f0eb22cd88f2d0f15a0041346f9d7b44f81eafdad307a7d8203606",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/nexus/common/ToggleRow.qml":  {
+                                               "sha256":  "f46b7c9aa87415425be4a55c92bf8aec3b47ee8a44f9ec8433e785a873fe10e0",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/common/WallItem.qml":  {
+                                              "sha256":  "397b0146daebd5bffa3e05135cb71a8b018cad11ec589a65ba75238b1e95aa26",
+                                              "status":  "verbatim"
+                                          },
+    "modules/nexus/navpane/NavLocations.qml":  {
+                                                   "sha256":  "f0644d8c48627aed3f1987f3c2bc23a3b050a653467b0238b81c127a3542330a",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/nexus/pages/AboutPage.qml":  {
+                                              "sha256":  "0903b2b92b2a862028c33f35d4c344aa8071090777aee1b4121b488acb42ac0e",
+                                              "status":  "verbatim"
+                                          },
+    "modules/nexus/pages/AppsPage.qml":  {
+                                             "sha256":  "413d72cece13b16f6387d6c33e2d553f7da7c1ee31a721575b80742b2cd9c7f7",
+                                             "status":  "verbatim"
+                                         },
+    "modules/nexus/pages/AudioPage.qml":  {
+                                              "sha256":  "f8d01ab25f4941a05507528da5ae0b4ec1ad655486a8c6242da1210f32ea6686",
+                                              "status":  "verbatim"
+                                          },
+    "modules/nexus/pages/BluetoothPage.qml":  {
+                                                  "sha256":  "93ca319eabcedc8f55aaa8a381e0b0233c6ea66106ca73353b143e5fbcbf22cb",
+                                                  "status":  "verbatim"
+                                              },
+    "modules/nexus/pages/LanguageAndRegion.qml":  {
+                                                      "sha256":  "e2851b67e9863e4e358638ae955b49eb76941043a5b21013a4041fd3c792d7c5",
+                                                      "status":  "verbatim"
+                                                  },
+    "modules/nexus/pages/NetworkPage.qml":  {
+                                                "sha256":  "84cb5c88fa5e5798cb07f4d07d932036d463f4dfd3f1c7d4294d45a03f7c7aac",
+                                                "status":  "verbatim"
+                                            },
+    "modules/nexus/pages/PanelsPage.qml":  {
+                                               "sha256":  "cdd33493eefc6d7c2964f1b94648f374215b6623e650a83ae54139f5d95d575e",
+                                               "status":  "verbatim"
+                                           },
+    "modules/nexus/pages/ServicesPage.qml":  {
+                                                 "sha256":  "0cdc2a69aa3c9a6adadc367f40fca1fca2e9dff4e99fb7324eb614e73a33f4d3",
+                                                 "status":  "verbatim"
+                                             },
+    "modules/nexus/pages/WallpaperAndStyle.qml":  {
+                                                      "sha256":  "825a4215d3d56cb148642f927fda8db16c7b8eb5bb755d19f2d23909fd70bc50",
+                                                      "status":  "verbatim"
+                                                  },
+    "modules/nexus/pages/apps/AllApps.qml":  {
+                                                 "sha256":  "27d05572f6995aac822e2316b4e0c90ad0b3a395413289a1d911795a19ebe274",
+                                                 "status":  "verbatim"
+                                             },
+    "modules/nexus/pages/apps/AppInfo.qml":  {
+                                                 "sha256":  "fb938866577cac82da33c435bbb5930f8b58077655287636dd1ad9a9302198d6",
+                                                 "status":  "verbatim"
+                                             },
+    "modules/nexus/pages/audio/AppVolumes.qml":  {
+                                                     "sha256":  "d178b1fac6ba65394c97475c08dbec5bd89177e62bb2ba87d38bd1d0316c6aa5",
+                                                     "status":  "verbatim"
+                                                 },
+    "modules/nexus/pages/bluetooth/BluetoothPairing.qml":  {
+                                                               "sha256":  "53bef9894251bd9bad80a365bf2008a5ec96f42027ae69cd8daa726f8569e99e",
+                                                               "status":  "verbatim"
+                                                           },
+    "modules/nexus/pages/bluetooth/BtDeviceInfo.qml":  {
+                                                           "sha256":  "cfcd4bdb56c44dfed04c6d57a9f7451970a9b1171eb89916ef180cee1fc00a92",
+                                                           "status":  "verbatim"
+                                                       },
+    "modules/nexus/pages/network/AddNetworkPage.qml":  {
+                                                           "sha256":  "b13c362f3a371a3c0f5923a31071558eb4a264a8eaf2fbd5f47f7968a359341a",
+                                                           "status":  "verbatim"
+                                                       },
+    "modules/nexus/pages/network/AddVpnPage.qml":  {
+                                                       "sha256":  "6a09fa3fd2d59ece3c823a8aa134876832dbcbb814006415a9fb673ba2e12b57",
+                                                       "status":  "verbatim"
+                                                   },
+    "modules/nexus/pages/network/AllNetworksPage.qml":  {
+                                                            "sha256":  "39b80c3ad3865afae46e85f167533660d61538316661859c1d5ed03401bf06c9",
+                                                            "status":  "verbatim"
+                                                        },
+    "modules/nexus/pages/network/EthernetDetailPage.qml":  {
+                                                               "sha256":  "6b0f4efc8957fa11cd48d55d6f7a8cd2c241a032347fc0b018ac6aabb6d4ee84",
+                                                               "status":  "verbatim"
+                                                           },
+    "modules/nexus/pages/network/NetworkDetailPage.qml":  {
+                                                              "sha256":  "a52b766772f8554224d0f6e1f905be95c4be2f8a18c3ae00e892c9222c47cb84",
+                                                              "status":  "verbatim"
+                                                          },
+    "modules/nexus/pages/network/SavedNetworksPage.qml":  {
+                                                              "sha256":  "7f280e9186b8cdadd66d055d722e2d2ec96b39d8e90fab46fb9011a27a4c1449",
+                                                              "status":  "verbatim"
+                                                          },
+    "modules/nexus/pages/panels/DashboardPanel.qml":  {
+                                                          "sha256":  "f8192c691df04f44261394c92092811d5936bea83b1e62899a94e35da7fdb064",
+                                                          "status":  "verbatim"
+                                                      },
+    "modules/nexus/pages/panels/LauncherPanel.qml":  {
+                                                         "sha256":  "06b7ad04cda8b8d275d3ab84a45b8dd01e30db8377956ce3dfc941345c713c0c",
+                                                         "status":  "verbatim"
+                                                     },
+    "modules/nexus/pages/panels/SidebarPanel.qml":  {
+                                                        "sha256":  "f9a4701997d29bf9cf5150f9578b42e295373674be2e050531471b626d425ec8",
+                                                        "status":  "verbatim"
+                                                    },
+    "modules/nexus/pages/panels/TaskbarPanel.qml":  {
+                                                        "sha256":  "518936dbad9691acb525bebcfdbda421e1ea30af5cbdb0f69bd283fb20163a3d",
+                                                        "status":  "verbatim"
+                                                    },
+    "modules/nexus/pages/panels/UtilitiesPanel.qml":  {
+                                                          "sha256":  "35738c29c7727a7e8e6b866f3c462808253b982aa79e45e8bc2b971ad09c4e57",
+                                                          "status":  "verbatim"
+                                                      },
+    "modules/nexus/pages/panels/taskbar/BarActiveWindow.qml":  {
+                                                                   "sha256":  "c06f78f931b658bbd580517e00042aecb8b8c118264c8e6b54d879a64a3a3428",
+                                                                   "status":  "verbatim"
+                                                               },
+    "modules/nexus/pages/panels/taskbar/BarClock.qml":  {
+                                                            "sha256":  "81db5c78d5c2bc288314ebdcb2c67bb4b396fe181d7a63ad43daf0797ba07194",
+                                                            "status":  "verbatim"
+                                                        },
+    "modules/nexus/pages/panels/taskbar/BarStatusIcons.qml":  {
+                                                                  "sha256":  "90b2bbc1f9af9b946ad5d173f4b6cf1bd9b6caf1f8a08ec20a994a20e0b81679",
+                                                                  "status":  "verbatim"
+                                                              },
+    "modules/nexus/pages/panels/taskbar/BarTray.qml":  {
+                                                           "sha256":  "6bc662e7e1f791284d81cc93490a4c7d2566a486632999e4ff97163b230ff4a1",
+                                                           "status":  "verbatim"
+                                                       },
+    "modules/nexus/pages/panels/taskbar/BarWorkspaces.qml":  {
+                                                                 "sha256":  "e482948297d36809ce7930247422ac2d48215825ae28d045d6ddcc23fb63bdd5",
+                                                                 "status":  "verbatim"
+                                                             },
+    "modules/nexus/pages/services/NotificationsPage.qml":  {
+                                                               "sha256":  "4dd968c6537a6a4bad7b40ae500801574be433dc92c4edaece15479a5ac7c9d1",
+                                                               "status":  "verbatim"
+                                                           },
+    "modules/nexus/pages/wallandstyle/ColourSelect.qml":  {
+                                                              "sha256":  "761c381032f47e7121451e06b4796b87b6f93422a12d3ac5d3996d1931cce36a",
+                                                              "status":  "verbatim"
+                                                          },
+    "modules/nexus/pages/wallandstyle/WallpaperCategory.qml":  {
+                                                                   "sha256":  "9d50194004e56ce66d56982dc93d6690078904c2480572c82c2f3f7e0fb96309",
+                                                                   "status":  "verbatim"
+                                                               },
+    "modules/nexus/pages/wallandstyle/WallpaperSelect.qml":  {
+                                                                 "sha256":  "354f2d7f4ba95ab7f9fccfabcd9bdef62a0cfc28a6455fb6f2fdb0fcdeb32f60",
+                                                                 "status":  "verbatim"
+                                                             },
+    "modules/notifications/Content.qml":  {
+                                              "sha256":  "650470158a2eb49481cafde7894802cf2db074dfa3817bea7269a4e2127902ce",
+                                              "status":  "verbatim"
+                                          },
+    "modules/notifications/Notification.qml":  {
+                                                   "sha256":  "256725c215471f85fbb09e41c33ae401f4c36aba4f318f50efebf666f0bd5444",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/notifications/Wrapper.qml":  {
+                                              "sha256":  "190872336ab487c9c91fd2b7954b0ff013861cf1301a2e7cf76a8698b8df9650",
+                                              "status":  "verbatim"
+                                          },
+    "modules/osd/Content.qml":  {
+                                    "sha256":  "2731b2f3126012fdabf42591ba86ba1126406a8ef8f873b10852fd14fe7d61c9",
+                                    "status":  "verbatim"
+                                },
+    "modules/osd/Wrapper.qml":  {
+                                    "sha256":  "d800076905db1939c566117bad1c16d88ff628c6bcf8f8229940a66dfe53b807",
+                                    "status":  "verbatim"
+                                },
+    "modules/session/Content.qml":  {
+                                        "sha256":  "55bbe45017dceeddc29a84780fe30761953095119ab1750bb281bf3dfd4686e6",
+                                        "status":  "verbatim"
+                                    },
+    "modules/session/Wrapper.qml":  {
+                                        "sha256":  "97b88954f443e06a64f0b9073ed567db1b5d73a2b41866fd31b9f3b3c21963be",
+                                        "status":  "verbatim"
+                                    },
+    "modules/sidebar/Content.qml":  {
+                                        "sha256":  "e67470af40fece3a6064cf1154c3007f3706a80233d13b3b1fc92471632d9bc0",
+                                        "status":  "verbatim"
+                                    },
+    "modules/sidebar/Notif.qml":  {
+                                      "sha256":  "b2feeee23ff4eea63ed8cb849db50bf490eeb0a0424ac1eb2985512fcde5da1d",
+                                      "status":  "verbatim"
+                                  },
+    "modules/sidebar/NotifActionList.qml":  {
+                                                "sha256":  "d8edaac2907dd65920ef334d18378f94472b53cc44ddd8e0b03850942a9fea76",
+                                                "status":  "verbatim"
+                                            },
+    "modules/sidebar/NotifDock.qml":  {
+                                          "sha256":  "fe56ffe685e889c5d6b0a7319109d1dea2ceeaa4b4b72f71a895af2fa6bef255",
+                                          "status":  "verbatim"
+                                      },
+    "modules/sidebar/NotifDockList.qml":  {
+                                              "sha256":  "46aad467b2ca0cade7b90e6ea565a6f1f5c9d605e0b4921fe7b77395f06f8270",
+                                              "status":  "verbatim"
+                                          },
+    "modules/sidebar/NotifGroup.qml":  {
+                                           "sha256":  "91e333e6c2a8733ce342fe3dec20c55856b05496ba7671bfdfecdba85a08e70c",
+                                           "status":  "verbatim"
+                                       },
+    "modules/sidebar/NotifGroupList.qml":  {
+                                               "sha256":  "21d8db52f7056e30a2350d27053adfcff76f7f57b4716657f3eaa2f5a894484b",
+                                               "status":  "verbatim"
+                                           },
+    "modules/sidebar/Props.qml":  {
+                                      "sha256":  "e0a910da95ae43dcc66b422540a92af30c4573a3e164b1dfd4f5d6c0ca1861dc",
+                                      "status":  "verbatim"
+                                  },
+    "modules/sidebar/Wrapper.qml":  {
+                                        "sha256":  "18e4f23f2dda495866675be62190eeb98c08f54f298b8187885df4208d5725b6",
+                                        "status":  "verbatim"
+                                    },
+    "modules/utilities/Background.qml":  {
+                                             "sha256":  "827126a2553bdae95fcfbb754d95091be482bd418aa98a3bc8569637f79e6a1a",
+                                             "status":  "verbatim"
+                                         },
+    "modules/utilities/Content.qml":  {
+                                          "sha256":  "7a3aaffaedf1e86100d943ec9d7e25e507e11b939d4269f580386cf69752949c",
+                                          "status":  "verbatim"
+                                      },
+    "modules/utilities/RecordingDeleteModal.qml":  {
+                                                       "sha256":  "611331259bc7082c46ab723372457fbad2aa6c3fcaebc44abdadb7d12f3e7e7a",
+                                                       "status":  "verbatim"
+                                                   },
+    "modules/utilities/Wrapper.qml":  {
+                                          "sha256":  "080ddcc5e5ca0d52926d82277c44bdc67acc45c3235c0cae086a4ea970c4379b",
+                                          "status":  "verbatim"
+                                      },
+    "modules/utilities/cards/IdleInhibit.qml":  {
+                                                    "sha256":  "567d415dd0f089f5ac4c9ef6e362b142cfa7a6ebf4fb4a7cadb9c8dba9dc0463",
+                                                    "status":  "verbatim"
+                                                },
+    "modules/utilities/cards/Record.qml":  {
+                                               "sha256":  "e07359368a2d4a78b2e60105436a904444c8a2a93fcf5745202fa4cd5c7e631a",
+                                               "status":  "verbatim"
+                                           },
+    "modules/utilities/cards/RecordingList.qml":  {
+                                                      "sha256":  "7c5d93cc0c6fe39e2268aa44cdfe80ed4effb5e7bcd1d9d23173666675c04935",
+                                                      "status":  "verbatim"
+                                                  },
+    "modules/utilities/cards/Toggles.qml":  {
+                                                "sha256":  "e44482b43ad468c4b1a5dc5f9b0c9ae3a6e2b39d0a846c1e4bfdc732ece8d71d",
+                                                "status":  "verbatim"
+                                            },
+    "modules/utilities/toasts/ToastItem.qml":  {
+                                                   "sha256":  "d37943f818d623bbd321ad72ca48266e74ae55ece129ec774ccd12ce04d1d7af",
+                                                   "status":  "verbatim"
+                                               },
+    "modules/utilities/toasts/Toasts.qml":  {
+                                                "sha256":  "101d32708be1dec09c7b3e82243eef6d83826b395270fe4b650cdd535b6301d3",
+                                                "status":  "verbatim"
+                                            },
+    "shell.qml":  {
+                      "sha256":  "458f8d475ba9b22d6d7f771fe24222ea035e580488be7e5b459edb4caa53f121",
+                      "status":  "verbatim"
+                  },
+    "upstream":  "2c0253982448dbc2b2baefad5247fc6b513a31db",
+    "generated":  "2026-12-25T16:07:26Z"
+}

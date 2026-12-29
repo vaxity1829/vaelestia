@@ -1,0 +1,2 @@
+// Qt uses IDI_ICON1 for the windows; Explorer and the bar take it from the file.
+IDI_ICON1 ICON "../../assets/vaelestia.ico"
