@@ -127,22 +127,38 @@ a picture.
 
 <p align="center">
 <img src="docs/images/widgets-3.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
+<img src="docs/images/widgets-stretch-1.webp" alt="Arranging widgets: smart guides snapping one in line with the same gap, sides dragged to widen a calendar, crop a cover, show more lyrics and restack the system rings, and a perspective grid and the widget on it snapping into place" width="100%">
 <img src="docs/images/widgets-grid-3.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
 </p>
+
+Smart guides, align and space evenly, side handles and grid snapping are newer
+than the 1.2.1 download: they are in the source now and come to the installer
+with the next release.
 
 - In edit mode, drag a widget to move it, and drag a corner or turn the wheel
   over it to resize it. Its settings (typeface, size, colours, background and
   what suits that widget) open beside it.
-- **Lock to grid** keeps widgets on a 20, 40 or 80 pixel grid. With or without
-  it they catch level with each other and the middle of the screen; hold Shift
-  to place one anywhere.
+- Drag a **side** to widen or heighten it one way. The type stays its size and
+  nothing is pulled out of shape: the padding and the parts take up the room (a
+  longer progress bar, more of the cover, bigger calendar days, more lines of
+  lyrics, rings that spread out or stack). It works for widgets lying in
+  perspective too. Double-click the side for its own width or height again.
+- **Smart guides** snap a widget as you drag it: level with another's sides or
+  middle, the same gap as between two others, halfway between two, the same
+  margin, or the middle of the screen. Resizing matches another's width or
+  height, and turning settles at 45° steps or another's slant. They work on
+  perspective grids too. Hold Alt to see distances, Shift to place one anywhere.
+- **Lock to grid** keeps widgets on a 20, 40 or 80 pixel grid where no smart
+  guide holds them. A widget on a perspective grid keeps to that grid's cells,
+  and the perspective grids themselves catch on the screen's grid, edges,
+  middle and each other as you shape or move them (Shift to not catch).
 - **My widgets**, or **Turn widgets on or off** in the desktop's menu, switches
   each one, or all of them, without losing its settings.
 - **Ctrl+Z** and **Ctrl+Y** undo and redo, up to 50 steps (also in the edit bar
   and the desktop's menu), so a removed widget comes back.
 - Drag a box around several widgets, or Ctrl+click them, to move, resize, lock,
-  turn off or remove them together, put them in a grid or flatten them. **My
-  widgets** has ticks for picking them.
+  turn off or remove them together, put them in a grid or flatten them, line
+  them up or space them evenly. **My widgets** has ticks for picking them.
 - **Free transform** lets each corner go where you drag it, so a widget can lie
   in perspective on the wallpaper. **Flat** undoes it. A widget shaped this way
   is in Free transform again the next time you pick it.

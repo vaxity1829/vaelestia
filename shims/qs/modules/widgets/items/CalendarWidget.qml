@@ -9,7 +9,14 @@ WidgetBase {
     id: root
 
     readonly property color accent: WidgetStyle.colour(cfg.accentColour)
-    readonly property real cell: cfg.cell * s
+    readonly property real ownCell: cfg.cell * s
+    // Dragged wider or taller by a side, the days take the room; the figures
+    // go by the shorter way.
+    readonly property int weeks: cells.length / 7
+    readonly property real above: cfg.heading ? heading.implicitHeight + 4 * s : 0
+    readonly property real cellW: roomW > 0 ? Math.max(20 * s, roomW / 7) : ownCell
+    readonly property real cellH: roomH > 0 ? Math.max(20 * s, (roomH - above - 4 * s) / (weeks + 0.7)) : ownCell
+    readonly property real cell: Math.min(cellW, cellH)
     // Only as often as the day changes.
     readonly property string day: Time.format("yyyy-MM-dd")
     readonly property date today: {
@@ -27,8 +34,12 @@ WidgetBase {
         }, (_, i) => new Date(year, month, i - lead + 1));
     }
 
-    implicitWidth: cell * 7
-    implicitHeight: all.implicitHeight
+    leastW: Math.max(140 * s, cfg.heading ? heading.implicitWidth : 0)
+    leastH: above + 4 * s + (weeks + 0.7) * 20 * s
+    // Worked out, not read from the column: that lays itself out a frame late,
+    // and a side drag asks at once how long it came out.
+    implicitWidth: cellW * 7
+    implicitHeight: above + 4 * s + (weeks + 0.7) * cellH
 
     Column {
         id: all
@@ -36,6 +47,8 @@ WidgetBase {
         spacing: 4 * root.s
 
         WidgetText {
+            id: heading
+
             visible: root.cfg.heading
             leftPadding: 6 * root.s
             bottomPadding: 4 * root.s
@@ -54,8 +67,8 @@ WidgetBase {
 
                     required property int index
 
-                    width: root.cell
-                    height: root.cell * 0.7
+                    width: root.cellW
+                    height: root.cellH * 0.7
 
                     WidgetText {
                         anchors.centerIn: parent
@@ -81,13 +94,13 @@ WidgetBase {
                     readonly property bool now: modelData.getTime() === root.today.getTime()
                     readonly property bool here: modelData.getMonth() === root.today.getMonth()
 
-                    width: root.cell
-                    height: root.cell
+                    width: root.cellW
+                    height: root.cellH
 
                     Rectangle {
                         anchors.centerIn: parent
                         visible: date.now
-                        width: parent.width * 0.86
+                        width: root.cell * 0.86
                         height: width
                         radius: width / 2
                         color: root.accent

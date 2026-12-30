@@ -80,6 +80,8 @@ Singleton {
     // Dragged widgets lock to a grid, this many pixels apart.
     property bool grid: true
     property int gridSize: 40
+    // Smart guides: widgets catch on each other's sides, gaps and sizes.
+    property bool smart: true
     readonly property var gridSizes: [20, 40, 80]
     // Every widget put away at once, without losing any.
     property bool allOff
@@ -113,6 +115,7 @@ Singleton {
 
     onGridChanged: save()
     onGridSizeChanged: save()
+    onSmartChanged: save()
     onAllOffChanged: save()
     onPanelPlaceChanged: save()
     onBarPlaceChanged: save()
@@ -149,6 +152,37 @@ Singleton {
                 return [gx, gy];
         }
         return null;
+    }
+
+    // How a perspective grid being moved catches: points are the ones moving,
+    // on a screen w by h. { dx, dy } to move them by, and the guides to draw.
+    function catchGrid(guideUid: string, screen: string, points: var, w: real, h: real): var {
+        const corners = smart ? guidesOn(screen).filter(g => g.uid !== guideUid && g.shown).reduce((all, g) => all.concat(g.corners.map(c => [c[0] * w, c[1] * h])), []) : [];
+        const by = Snap.pinned(points, corners, grid ? gridSize : 0, w, h, smart ? 10 : 0);
+        const guides = [];
+        if (by.x !== null)
+            guides.push({
+                kind: by.x === w / 2 ? "centre" : "line",
+                x1: by.x,
+                y1: 0,
+                x2: by.x,
+                y2: h,
+                label: ""
+            });
+        if (by.y !== null)
+            guides.push({
+                kind: by.y === h / 2 ? "centre" : "line",
+                x1: 0,
+                y1: by.y,
+                x2: w,
+                y2: by.y,
+                label: ""
+            });
+        return {
+            dx: by.dx,
+            dy: by.dy,
+            guides
+        };
     }
 
     onGuideChanged: {
@@ -242,6 +276,7 @@ Singleton {
             x: e.cx,
             y: e.cy,
             size: e.size,
+            span: e.span,
             corners: e.corners,
             stick: e.stick,
             locked: e.locked,
@@ -258,6 +293,7 @@ Singleton {
             cx: w.x ?? 0.5,
             cy: w.y ?? 0.5,
             size: w.size ?? 1,
+            span: w.span ?? null,
             corners: w.corners ?? null,
             stick: w.stick ?? null,
             locked: w.locked ?? false,
@@ -327,6 +363,10 @@ Singleton {
             if (entries[uid])
                 entries[uid].locked = locked;
     }
+
+    // Line the picked up, or space them evenly (see Snap.arranged). The layer
+    // of each screen does it: it has the widgets as they stand.
+    signal arranging(how: string)
 
     // These and no others: one is selected, more are a group.
     function group(uids: var): void {
@@ -445,6 +485,7 @@ Singleton {
             const values = {
                 screen: w.screen,
                 size: w.size,
+                span: w.span ?? null,
                 stick: w.stick,
                 corners: w.corners,
                 cx: w.x,
@@ -586,6 +627,7 @@ Singleton {
             return;
         e.settings = {};
         e.size = 1;
+        e.span = null;
         e.stick = null;
         e.corners = null;
     }
@@ -743,6 +785,7 @@ Singleton {
                 on: grid,
                 size: gridSize
             },
+            smart,
             allOff,
             panel: panelPlace,
             toolbar: barPlace,
@@ -768,6 +811,7 @@ Singleton {
             const data = JSON.parse(text);
             grid = data.grid?.on ?? true;
             gridSize = gridSizes.includes(data.grid?.size) ? data.grid.size : 40;
+            smart = data.smart ?? true;
             allOff = data.allOff ?? false;
             panelPlace = data.panel ?? null;
             barPlace = data.toolbar ?? null;
@@ -859,6 +903,9 @@ Singleton {
             property real cx: 0.5
             property real cy: 0.5
             property real size: 1
+            // Made wider or taller than it comes by a side handle: { w, h } of
+            // the whole of it at size 1, 0 where it is its own.
+            property var span: null
             property var corners: null
             // Lying on a perspective grid: { guide, u, v, before }, or null.
             property var stick: null
@@ -874,6 +921,7 @@ Singleton {
             onCxChanged: root.save()
             onCyChanged: root.save()
             onSizeChanged: root.save()
+            onSpanChanged: root.save()
             onCornersChanged: root.save()
             onStickChanged: root.save()
             onLockedChanged: root.save()

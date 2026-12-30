@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import Quickshell.Services.Mpris
 import Caelestia.Config
 import qs.components
@@ -16,13 +17,21 @@ WidgetBase {
     readonly property color accent: WidgetStyle.colour(cfg.accentColour)
     readonly property color ink: WidgetStyle.colour(cfg.textColour)
     readonly property string cover: player ? Players.getArtUrl(player) : ""
-    readonly property real artSize: wide ? Math.round(cfg.width * 0.32 * s) : cfg.width * s
-    readonly property real detailsWidth: wide && cfg.art !== "none" ? cfg.width * s - artSize - 14 * s : cfg.width * s
+    readonly property bool pictured: cfg.art !== "none"
+    readonly property real ownArt: wide ? Math.round(cfg.width * 0.32 * s) : cfg.width * s
+    readonly property real buttonsLeast: (cfg.controls ? (cfg.extras ? 176 : 116) : 100) * s
+    // The cover's box. Dragged wider or taller by a side it shows that much
+    // more or less of the picture, cropped, never pulled out of shape.
+    readonly property real artHeight: !pictured ? 0 : roomH <= 0 ? ownArt : wide ? Math.max(details.implicitHeight, roomH) : Math.max(40 * s, roomH - 10 * s - details.implicitHeight)
+    readonly property real artWidth: !pictured ? 0 : !wide ? implicitWidth : Math.min(roomH > 0 ? artHeight : ownArt, Math.max(40 * s, implicitWidth - 14 * s - buttonsLeast))
+    readonly property real detailsWidth: wide && pictured ? implicitWidth - artWidth - 14 * s : implicitWidth
     property real position
 
     blank: !player && cfg.hideIdle
-    implicitWidth: cfg.width * s
-    implicitHeight: wide ? Math.max(cfg.art !== "none" ? artSize : 0, details.implicitHeight) : (cfg.art !== "none" ? artSize + 10 * s : 0) + details.implicitHeight
+    leastW: wide && pictured ? 54 * s + buttonsLeast : buttonsLeast
+    leastH: details.implicitHeight + (wide || !pictured ? 0 : 50 * s)
+    implicitWidth: roomW > 0 ? Math.max(leastW, roomW) : cfg.width * s
+    implicitHeight: wide || !pictured ? Math.max(artHeight, details.implicitHeight, roomH) : artHeight + 10 * s + details.implicitHeight
 
     function time(seconds: real): string {
         if (!(seconds >= 0) || seconds > 359999)
@@ -69,11 +78,14 @@ WidgetBase {
     ClipRect {
         id: art
 
-        visible: root.cfg.art !== "none"
-        width: root.artSize
-        height: root.artSize
-        y: root.wide ? (root.height - height) / 2 : 0
-        radius: root.cfg.art === "circle" ? width / 2 : root.cfg.art === "square" ? 0 : Math.max(8, root.cfg.radius - root.cfg.padding + 4) * root.s
+        readonly property bool round: root.cfg.art === "circle"
+
+        visible: root.pictured
+        width: round ? Math.min(root.artWidth, root.artHeight) : root.artWidth
+        height: round ? width : root.artHeight
+        x: ((root.wide ? root.artWidth : root.width) - width) / 2
+        y: root.wide ? (root.height - height) / 2 : (root.artHeight - height) / 2
+        radius: round ? width / 2 : root.cfg.art === "square" ? 0 : Math.max(8, root.cfg.radius - root.cfg.padding + 4) * root.s
 
         Rectangle {
             anchors.fill: parent
@@ -84,7 +96,7 @@ WidgetBase {
                 visible: picture.status !== Image.Ready
                 text: "music_note"
                 color: root.accent
-                fontStyle: Tokens.font.icon.size(Math.max(1, art.width * 0.22)).build()
+                fontStyle: Tokens.font.icon.size(Math.max(1, Math.min(art.width, art.height) * 0.22)).build()
             }
 
             Image {
@@ -104,8 +116,8 @@ WidgetBase {
     Column {
         id: details
 
-        x: root.wide && art.visible ? art.width + 14 * root.s : 0
-        y: root.wide ? (root.height - implicitHeight) / 2 : art.visible ? art.height + 10 * root.s : 0
+        x: root.wide && root.pictured ? root.artWidth + 14 * root.s : 0
+        y: !root.wide && root.pictured ? root.artHeight + 10 * root.s : (root.height - implicitHeight) / 2
         width: root.detailsWidth
         spacing: 2 * root.s
 
@@ -266,12 +278,27 @@ WidgetBase {
             }
         }
 
+        readonly property color inkHere: main ? Colours.palette.m3surface : lit ? root.accent : root.ink
+        readonly property real iconSize: Math.max(1, (main ? 17 : 14) * root.s)
+
+        Mark {
+            id: mark
+
+            anchors.centerIn: parent
+            visible: control.icon in mark.shapes
+            icon: control.icon
+            colour: control.inkHere
+            // An icon font's em, in pixels, for a size in points.
+            em: control.iconSize * 4 / 3
+        }
+
+        // Shuffle and repeat: lines only, which the font draws well.
         MaterialIcon {
             anchors.centerIn: parent
+            visible: !(control.icon in mark.shapes)
             text: control.icon
-            fill: 1
-            fontStyle: Tokens.font.icon.size(Math.max(1, (control.main ? 17 : 14) * root.s)).build()
-            color: control.main ? Colours.palette.m3surface : control.lit ? root.accent : root.ink
+            fontStyle: Tokens.font.icon.size(control.iconSize).build()
+            color: control.inkHere
             renderType: Text.QtRendering
         }
 
@@ -283,6 +310,72 @@ WidgetBase {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: control.pressed()
+        }
+    }
+
+    // Play, pause and skip, drawn as shapes: the icon font's filled ones are
+    // two outlines on top of each other, which leaves holes and white seams
+    // once a widget is stretched. On the font's 24 by 24 grid.
+    component Mark: Item {
+        id: mark
+
+        property string icon
+        property color colour
+        property real em
+
+        readonly property var shapes: ({
+                play_arrow: {
+                    path: "M 8 6.5 Q 8 5 9.27 5.81 L 17.73 11.19 Q 19 12 17.73 12.81 L 9.27 18.19 Q 8 19 8 17.5 Z",
+                    bars: []
+                },
+                pause: {
+                    path: "",
+                    bars: [[6, 5, 4], [14, 5, 4]]
+                },
+                skip_next: {
+                    path: "M 6 7.3 Q 6 6 7.06 6.75 L 13.44 11.25 Q 14.5 12 13.44 12.75 L 7.06 17.25 Q 6 18 6 16.7 Z",
+                    bars: [[16, 6, 2]]
+                },
+                skip_previous: {
+                    path: "M 18 7.3 Q 18 6 16.94 6.75 L 10.56 11.25 Q 9.5 12 10.56 12.75 L 16.94 17.25 Q 18 18 18 16.7 Z",
+                    bars: [[6, 6, 2]]
+                }
+            })
+        readonly property var shape: shapes[icon] ?? null
+
+        width: em
+        height: em
+
+        Shape {
+            anchors.fill: parent
+            visible: (mark.shape?.path ?? "") !== ""
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                fillColor: mark.colour
+                strokeWidth: -1
+                scale: Qt.size(mark.em / 24, mark.em / 24)
+
+                PathSvg {
+                    path: mark.shape?.path ?? ""
+                }
+            }
+        }
+
+        Repeater {
+            model: mark.shape?.bars ?? []
+
+            Rectangle {
+                required property var modelData
+
+                x: modelData[0] * mark.em / 24
+                y: modelData[1] * mark.em / 24
+                width: modelData[2] * mark.em / 24
+                height: (24 - 2 * modelData[1]) * mark.em / 24
+                radius: mark.em / 24
+                color: mark.colour
+                antialiasing: true
+            }
         }
     }
 }

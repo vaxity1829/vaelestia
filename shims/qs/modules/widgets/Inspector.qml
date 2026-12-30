@@ -276,6 +276,13 @@ FloatingPanel {
                 }
 
                 Chip {
+                    visible: !!root.entry?.span && !root.entry?.locked
+                    icon: "fit_screen"
+                    label: "Own width and height"
+                    onClicked: root.frame.unspan()
+                }
+
+                Chip {
                     icon: "restart_alt"
                     label: "Reset"
                     onClicked: WidgetStore.resetSettings(root.uid)

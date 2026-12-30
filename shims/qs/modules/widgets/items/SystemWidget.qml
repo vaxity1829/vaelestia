@@ -41,8 +41,74 @@ WidgetBase {
             })[key];
     }
 
-    implicitWidth: rings ? Math.max(all.implicitWidth, cfg.network ? net.implicitWidth : 0) : 240 * s
-    implicitHeight: all.implicitHeight
+    // Dragged by a side, the rings and meters take the room: rings spread out,
+    // shrink, or stack up where that lets them be bigger; bars lengthen,
+    // thicken and spread.
+    readonly property int count: Math.max(1, shown.length)
+    readonly property real netH: cfg.network ? small.implicitHeight + 12 * s : 0
+    readonly property real ringLabel: small.implicitHeight + 4 * s
+    readonly property real ownRings: count * 62 * s + (count - 1) * 14 * s
+    readonly property var ringFit: {
+        const gap = 14 * s;
+        const clamp = (d, most) => Math.max(28 * s, Math.min(most, d));
+        const W = roomW > 0 ? roomW : ownRings;
+        if (roomH <= 0)
+            return {
+                cols: count,
+                size: clamp((W - (count - 1) * gap) / count, 62 * s)
+            };
+        let best = null;
+        for (let cols = count; cols >= 1; --cols) {
+            const rows = Math.ceil(count / cols);
+            const d = Math.min((W - (cols - 1) * gap) / cols, (roomH - netH - (rows - 1) * gap) / rows - ringLabel);
+            if (!best || d > best.size + 1)
+                best = {
+                    cols,
+                    size: d
+                };
+        }
+        return {
+            cols: best.cols,
+            size: clamp(best.size, 150 * s)
+        };
+    }
+    readonly property int ringRows: Math.ceil(count / ringFit.cols)
+    readonly property real ownBars: count * (large.implicitHeight + 10 * s) + (count - 1) * 10 * s + netH
+    readonly property real extra: roomH > 0 ? roomH - ownBars : 0
+    readonly property real thick: 6 * s + Math.min(8 * s, Math.max(0, extra * 0.3 / count))
+
+    // The spaces between rings and between meters, and how big all of it comes
+    // out: worked out, not read from the layouts, which run a frame late while
+    // a side drag asks at once.
+    readonly property real ringSpace: Math.max(14 * s, ((roomW > 0 ? roomW : ownRings) - ringFit.cols * ringFit.size) / ringFit.cols)
+    readonly property real ringDrop: ringRows > 1 ? Math.max(14 * s, (roomH - netH - ringRows * (ringFit.size + ringLabel)) / ringRows) : 0
+    readonly property real barSpace: Math.max(2 * s, 10 * s + (extra - count * (thick - 6 * s)) / Math.max(1, count - 1))
+    readonly property real ringsWide: ringFit.cols * ringFit.size + (ringFit.cols - 1) * ringSpace
+    readonly property real tall: rings ? ringRows * (ringFit.size + ringLabel) + (ringRows - 1) * ringDrop + netH : count * (large.implicitHeight + 4 * s + thick) + (count - 1) * barSpace + netH
+
+    leastW: !rings ? 120 * s : roomH > 0 ? 28 * s : count * 28 * s + (count - 1) * 14 * s
+    leastH: rings ? 28 * s + ringLabel + netH : ownBars - (count - 1) * 8 * s
+    implicitWidth: !rings ? roomW > 0 ? Math.max(leastW, roomW) : 240 * s : Math.max(ringsWide, roomW > 0 ? Math.max(leastW, roomW) : Math.max(ownRings, cfg.network ? net.implicitWidth : 0))
+    implicitHeight: roomH > 0 ? Math.max(leastH, roomH, tall) : tall
+
+    // Heights of the two sizes of text, to lay the room out by.
+    WidgetText {
+        id: small
+
+        visible: false
+        cfg: root.cfg
+        size: 12 * root.s
+        text: "0%"
+    }
+
+    WidgetText {
+        id: large
+
+        visible: false
+        cfg: root.cfg
+        size: 13 * root.s
+        text: "0%"
+    }
 
     Loader {
         active: root.live && root.cfg.cpu
@@ -97,11 +163,16 @@ WidgetBase {
     Column {
         id: all
 
+        y: Math.max(0, (root.height - implicitHeight) / 2)
+        width: root.width
         spacing: 12 * root.s
 
-        Row {
+        Grid {
             visible: root.rings
-            spacing: 14 * root.s
+            anchors.horizontalCenter: parent.horizontalCenter
+            columns: root.ringFit.cols
+            columnSpacing: root.ringSpace
+            rowSpacing: root.ringDrop
 
             Repeater {
                 model: root.rings ? root.shown : []
@@ -111,12 +182,13 @@ WidgetBase {
 
                     required property string modelData
 
+                    width: root.ringFit.size
                     spacing: 4 * root.s
 
                     CircularProgress {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        implicitSize: 62 * root.s
-                        strokeWidth: 6 * root.s
+                        implicitSize: root.ringFit.size
+                        strokeWidth: root.ringFit.size * 6 / 62
                         value: root.value(ring.modelData)
 
                         Behavior on value {
@@ -132,7 +204,7 @@ WidgetBase {
                             anchors.centerIn: parent
                             text: root.icon(ring.modelData)
                             color: root.accent
-                            size: 18 * root.s
+                            size: root.ringFit.size * 18 / 62
                         }
                     }
 
@@ -148,7 +220,7 @@ WidgetBase {
 
         Column {
             visible: !root.rings
-            spacing: 10 * root.s
+            spacing: root.barSpace
 
             Repeater {
                 model: root.rings ? [] : root.shown
@@ -158,7 +230,7 @@ WidgetBase {
 
                     required property string modelData
 
-                    width: 240 * root.s
+                    width: root.roomW > 0 ? root.width : 240 * root.s
                     spacing: 4 * root.s
 
                     Item {
@@ -183,7 +255,7 @@ WidgetBase {
 
                     Rectangle {
                         width: parent.width
-                        height: 6 * root.s
+                        height: root.thick
                         radius: height / 2
                         color: Qt.alpha(root.ink, 0.16)
 

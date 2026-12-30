@@ -10,8 +10,12 @@ WidgetBase {
     readonly property real own: picture.implicitWidth > 0 ? picture.implicitWidth / picture.implicitHeight : 4 / 3
     readonly property real ratio: cfg.shape === "circle" ? 1 : cfg.ratio === "own" ? own : Number(cfg.ratio) || 1
 
-    implicitWidth: cfg.width * s
-    implicitHeight: implicitWidth / ratio
+    // Widened or heightened it shows more of the picture one way, cropped, not
+    // pulled out of shape.
+    leastW: 40 * s
+    leastH: 40 * s
+    implicitWidth: roomW > 0 ? Math.max(leastW, roomW) : cfg.width * s
+    implicitHeight: roomH > 0 ? Math.max(leastH, roomH) : cfg.width * s / ratio
 
     function url(path: string): url {
         return path ? Qt.url(`file:///${encodeURI(path.replace(/\\/g, "/").replace(/^\/+/, "")).replace(/#/g, "%23").replace(/\?/g, "%3F")}`) : "";

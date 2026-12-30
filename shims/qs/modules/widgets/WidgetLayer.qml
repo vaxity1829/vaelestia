@@ -92,6 +92,20 @@ StyledWindow {
     }
 
     Connections {
+        // On their grid when all lie on one, else as they stand on the screen.
+        function onArranging(how: string): void {
+            const held = WidgetStore.picked.map(uid => win.frames[uid]).filter(f => f && f.wanted && !f.entry.locked);
+            if (held.length < 2)
+                return;
+            const stick = held[0].entry.stick;
+            const guide = stick && held.every(f => f.entry.stick?.guide === stick.guide) ? WidgetStore.guideEntry(stick.guide) : null;
+            const size = guide ? stick.size ?? Quad.planeSize(guide.corners.map(p => [p[0] * win.width, p[1] * win.height])) : null;
+            const moves = Snap.arranged(held.map(f => guide ? f.planeBox(guide.uid, size) : f.screenBox()), how);
+            // What came before stays a step of its own.
+            WidgetStore.commit();
+            held.forEach((f, i) => f.shift(guide?.uid ?? "", size, moves[i]));
+        }
+
         function onFraming(screen: string, uids: var): void {
             if (screen !== win.screen.name)
                 return;
@@ -281,7 +295,7 @@ StyledWindow {
                 // One on a grid slides along it, or comes off its edge.
                 const x = frame.homeX + frame.width / 2 + dx;
                 const y = frame.homeY + frame.height / 2 + dy;
-                if (frame.entry.stick && frame.lieAt(x, y, false))
+                if (frame.entry.stick && frame.lieAt(x, y, false, null, false))
                     continue;
                 frame.comeOff();
                 if (dx)
@@ -357,8 +371,8 @@ StyledWindow {
             sourceComponent: Item {
                 id: editor
 
-                property real guideX: -1
-                property real guideY: -1
+                // The smart guides' marks, while something is being moved or sized.
+                property var guides: []
 
                 Component.onCompleted: {
                     keys.forceActiveFocus();
@@ -375,23 +389,7 @@ StyledWindow {
                 GuideMove {
                     anchors.fill: parent
                     screenName: win.screen.name
-                }
-
-                // Lines through the middle of the screen, when snapped to them.
-                Rectangle {
-                    visible: editor.guideX >= 0
-                    x: editor.guideX
-                    width: 1
-                    height: parent.height
-                    color: Colours.palette.m3tertiary
-                }
-
-                Rectangle {
-                    visible: editor.guideY >= 0
-                    y: editor.guideY
-                    width: parent.width
-                    height: 1
-                    color: Colours.palette.m3tertiary
+                    onGuided: guides => editor.guides = guides
                 }
 
                 Repeater {
@@ -415,10 +413,7 @@ StyledWindow {
                                 win.framesRevision;
                                 return Object.values(win.frames);
                             }
-                            onSnapped: (x, y) => {
-                                editor.guideX = x;
-                                editor.guideY = y;
-                            }
+                            onSnapped: guides => editor.guides = guides
                         }
                     }
                 }
@@ -429,7 +424,12 @@ StyledWindow {
 
                     sourceComponent: EditHandles {
                         target: win.current
+                        others: {
+                            win.framesRevision;
+                            return Object.values(win.frames);
+                        }
                         onCaught: (x, y) => editor.ping(x, y)
+                        onGuided: guides => editor.guides = guides
                     }
                 }
 
@@ -448,7 +448,13 @@ StyledWindow {
                     sourceComponent: GuideHandles {
                         guide: knobs.guide
                         onCaught: (x, y) => editor.ping(x, y)
+                        onGuided: guides => editor.guides = guides
                     }
+                }
+
+                SnapGuides {
+                    anchors.fill: parent
+                    guides: editor.guides
                 }
 
                 // The box being dragged to pick several.

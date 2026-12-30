@@ -19,8 +19,15 @@ WidgetBase {
     readonly property string face: WidgetStyle.family(cfg.font, WidgetStyle.clockFace)
     readonly property int across: cfg.align === "left" ? Text.AlignLeft : cfg.align === "right" ? Text.AlignRight : Text.AlignHCenter
 
-    implicitWidth: loader.item?.implicitWidth ?? 0
-    implicitHeight: loader.item?.implicitHeight ?? 0
+    // The type stays its size: a side dragged out opens the spaces between the
+    // parts, or around them.
+    readonly property real extraW: roomW > 0 ? Math.max(0, roomW - (loader.item?.ownW ?? 0)) : 0
+    readonly property real extraH: roomH > 0 ? Math.max(0, roomH - (loader.item?.ownH ?? 0)) : 0
+
+    leastW: loader.item?.ownW ?? 0
+    leastH: loader.item?.ownH ?? 0
+    implicitWidth: (loader.item?.ownW ?? 0) + extraW
+    implicitHeight: (loader.item?.ownH ?? 0) + extraH
 
     Loader {
         id: loader
@@ -73,14 +80,18 @@ WidgetBase {
         id: stacked
 
         Item {
-            implicitWidth: Math.max(hours.implicitWidth, minutes.implicitWidth, seconds.visible ? seconds.implicitWidth : 0, day.visible ? day.implicitWidth : 0)
-            implicitHeight: digits.implicitHeight
+            readonly property var parts: [hours, minutes, root.cfg.seconds ? seconds : null, root.cfg.date || root.suffix ? day : null].filter(p => p)
+            readonly property real ownW: Math.max(...parts.map(p => p.implicitWidth))
+            readonly property real ownH: parts.reduce((sum, p) => sum + p.implicitHeight, 0) - 30 * root.s * (parts.length - 1)
+
+            implicitWidth: ownW + root.extraW
+            implicitHeight: ownH + root.extraH
 
             Column {
                 id: digits
 
                 width: parent.implicitWidth
-                spacing: -30 * root.s
+                spacing: -30 * root.s + root.extraH / Math.max(1, parent.parts.length - 1)
 
                 Figure {
                     id: hours
@@ -135,14 +146,18 @@ WidgetBase {
         id: inLine
 
         Item {
-            implicitWidth: Math.max(line.implicitWidth, day.visible ? day.implicitWidth : 0)
-            implicitHeight: all.implicitHeight
+            readonly property real ownW: Math.max(line.implicitWidth, root.cfg.date ? day.implicitWidth : 0)
+            readonly property real ownH: line.implicitHeight + (root.cfg.date ? day.implicitHeight - 6 * root.s : 0)
+
+            implicitWidth: ownW + root.extraW
+            implicitHeight: ownH + root.extraH
 
             Column {
                 id: all
 
+                y: root.cfg.date ? 0 : root.extraH / 2
                 width: parent.implicitWidth
-                spacing: -6 * root.s
+                spacing: -6 * root.s + root.extraH
 
                 Row {
                     id: line
@@ -209,9 +224,18 @@ WidgetBase {
         id: column
 
         Row {
-            spacing: 18 * root.s
+            readonly property real ownW: time.implicitWidth + side.implicitWidth + 40 * root.s
+            readonly property real ownH: Math.max(time.implicitHeight, side.implicitHeight)
+
+            // Wider, the time and the date move apart; taller, the bar between
+            // them grows.
+            spacing: 18 * root.s + root.extraW / 2
+            topPadding: root.extraH / 2
+            bottomPadding: root.extraH / 2
 
             Row {
+                id: time
+
                 anchors.verticalCenter: parent.verticalCenter
 
                 Figure {
@@ -248,7 +272,7 @@ WidgetBase {
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 4 * root.s
-                height: side.implicitHeight * 0.85
+                height: side.implicitHeight * 0.85 + root.extraH
                 radius: width / 2
                 color: WidgetStyle.colour(root.cfg.hourColour)
                 opacity: 0.8

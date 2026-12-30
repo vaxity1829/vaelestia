@@ -12,8 +12,15 @@ WidgetBase {
     readonly property color accent: WidgetStyle.colour(cfg.accentColour)
     readonly property var days: (Weather.forecast ?? []).slice(0, cfg.days)
 
-    implicitWidth: cfg.width * s
-    implicitHeight: all.implicitHeight
+    // Taller or shorter, the space between its parts takes it up.
+    readonly property var parts: [head, cfg.details ? feels : null, cfg.days > 0 && days.length > 0 ? ahead : null].filter(p => p)
+    readonly property real ownHeight: parts.reduce((sum, p) => sum + p.implicitHeight, 0) + 12 * s * (parts.length - 1)
+    readonly property real extra: roomH > 0 ? roomH - ownHeight : 0
+
+    leastW: Math.max(150, 44 * days.length) * s
+    leastH: ownHeight - 10 * s * (parts.length - 1)
+    implicitWidth: roomW > 0 ? Math.max(leastW, roomW) : cfg.width * s
+    implicitHeight: roomH > 0 ? Math.max(leastH, roomH) : ownHeight
 
     Component.onCompleted: Weather.reload()
 
@@ -28,7 +35,8 @@ WidgetBase {
         id: all
 
         width: parent.width
-        spacing: 12 * root.s
+        y: root.parts.length > 1 ? 0 : Math.max(0, root.extra / 2)
+        spacing: Math.max(2 * root.s, 12 * root.s + root.extra / Math.max(1, root.parts.length - 1))
 
         Row {
             id: head
@@ -78,6 +86,8 @@ WidgetBase {
         }
 
         WidgetText {
+            id: feels
+
             width: parent.width
             visible: root.cfg.details
             cfg: root.cfg
@@ -89,6 +99,8 @@ WidgetBase {
         }
 
         Row {
+            id: ahead
+
             width: parent.width
             visible: root.cfg.days > 0 && root.days.length > 0
 

@@ -11,6 +11,15 @@ MouseArea {
     property var grab: null
     property bool hovering
 
+    // What the grid has caught on while dragged; none clears them.
+    signal guided(guides: var)
+
+    function letGo(): void {
+        grab = null;
+        WidgetStore.busy = false;
+        guided([]);
+    }
+
     function pixels(g: var): var {
         return g.corners.map(p => [p[0] * width, p[1] * height]);
     }
@@ -47,12 +56,21 @@ MouseArea {
         }
         if (!grab)
             return;
-        const dx = event.x - grab.x;
-        const dy = event.y - grab.y;
+        let dx = event.x - grab.x;
+        let dy = event.y - grab.y;
         if (!grab.moved && Math.hypot(dx, dy) < 3)
             return;
         grab.moved = true;
         WidgetStore.busy = true;
+        // Shift puts it anywhere at all.
+        if (!(event.modifiers & Qt.ShiftModifier)) {
+            const by = WidgetStore.catchGrid(grab.guide.uid, screenName, grab.corners.map(p => [p[0] * width + dx, p[1] * height + dy]), width, height);
+            dx += by.dx;
+            dy += by.dy;
+            guided(by.guides);
+        } else {
+            guided([]);
+        }
         grab.guide.corners = grab.corners.map(p => [p[0] + dx / width, p[1] + dy / height]);
     }
     onPressed: event => {
@@ -72,14 +90,8 @@ MouseArea {
             corners: g.corners
         };
     }
-    onReleased: {
-        grab = null;
-        WidgetStore.busy = false;
-    }
-    onCanceled: {
-        grab = null;
-        WidgetStore.busy = false;
-    }
+    onReleased: letGo()
+    onCanceled: letGo()
     onWheel: event => {
         const g = WidgetStore.guideEntry(WidgetStore.guide);
         if (!g || g.locked || !g.shown || !Quad.contains(pixels(g), event.x, event.y)) {

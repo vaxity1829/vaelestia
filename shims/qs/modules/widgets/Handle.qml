@@ -9,6 +9,9 @@ Rectangle {
     property point at
     property bool small
     property bool square
+    // A short bar lying along a side, at that side's slant in degrees.
+    property bool bar
+    property real slant
     property string icon
     property int cursor: Qt.SizeAllCursor
     // Where the positions it reports are measured from.
@@ -19,6 +22,7 @@ Rectangle {
     signal grabbed(x: real, y: real)
     signal dragged(x: real, y: real, modifiers: int)
     signal dropped
+    signal twice
 
     // Pops in, and swells under the pointer.
     scale: !arrived ? 0 : grip.pressed || grip.containsMouse ? 1.3 : 1
@@ -36,9 +40,10 @@ Rectangle {
 
     x: at.x - width / 2
     y: at.y - height / 2
-    width: icon ? 26 : small ? 11 : 17
-    height: width
-    radius: square ? 4 : width / 2
+    width: icon ? 26 : bar ? 24 : small ? 11 : 17
+    height: bar ? 9 : width
+    rotation: slant
+    radius: square ? 4 : height / 2
     color: grip.pressed || grip.containsMouse ? Colours.palette.m3primary : Colours.palette.m3surface
     border.color: Colours.palette.m3primary
     border.width: 2
@@ -70,5 +75,6 @@ Rectangle {
         }
         onReleased: handle.dropped()
         onCanceled: handle.dropped()
+        onDoubleClicked: handle.twice()
     }
 }

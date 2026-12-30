@@ -55,8 +55,10 @@ WidgetBase {
     readonly property real rowHeight: metrics.height + cfg.spacing * s
 
     blank: !present && cfg.hideEmpty
-    implicitWidth: cfg.width * s
-    implicitHeight: Math.ceil(rowHeight * cfg.lines)
+    leastW: 120 * s
+    leastH: Math.ceil(metrics.height)
+    implicitWidth: roomW > 0 ? Math.max(leastW, roomW) : cfg.width * s
+    implicitHeight: roomH > 0 ? Math.max(leastH, roomH) : Math.ceil(rowHeight * cfg.lines)
 
     function track(): void {
         const p = Players.active;
@@ -188,6 +190,9 @@ WidgetBase {
                     required property int index
                     readonly property bool now: index === root.current
                     readonly property int away: Math.abs(index - Math.max(0, root.current))
+                    // In a height of one's own, a line the edge would cut
+                    // through is not drawn.
+                    readonly property bool whole: root.roomH <= 0 || (y + sheet.y >= -2 && y + height + sheet.y <= view.height + 2)
 
                     width: sheet.width
                     cfg: root.cfg
@@ -199,7 +204,7 @@ WidgetBase {
                     text: now && root.cfg.sweep && modelData ? root.swept(modelData) : modelData || "♪"
                     color: now ? root.bright : root.other
                     // Fainter the further from the line being sung.
-                    opacity: now ? 1 : Math.max(0.12, 1 - Math.max(0, away - 1) * 0.28) * root.cfg.otherOpacity
+                    opacity: now ? 1 : whole ? Math.max(0.12, 1 - Math.max(0, away - 1) * 0.28) * root.cfg.otherOpacity : 0
                     // The one being sung stands out, with a bounce.
                     scale: now ? 1 : 0.9
                     transformOrigin: root.cfg.align === "right" ? Item.Right : root.cfg.align === "center" ? Item.Center : Item.Left

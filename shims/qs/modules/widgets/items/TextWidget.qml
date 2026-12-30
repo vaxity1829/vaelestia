@@ -5,7 +5,11 @@ import qs.modules.widgets
 WidgetBase {
     id: root
 
-    implicitWidth: Math.min(cfg.width * s, label.implicitWidth)
+    // Widened, the words have that much to run across; heightened, only the
+    // padding grows.
+    leastW: Math.min(label.implicitWidth, 40 * s)
+    leastH: label.height
+    implicitWidth: roomW > 0 ? Math.max(leastW, roomW) : Math.min(cfg.width * s, label.implicitWidth)
     implicitHeight: label.height
 
     WidgetText {

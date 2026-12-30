@@ -8,4 +8,11 @@ Item {
     property bool editing
     property bool blank // nothing to show just now
     property string uid
+    // The room a side handle has given it, 0 where it takes what it needs:
+    // its parts grow and shrink into it, never its type.
+    property real roomW
+    property real roomH
+    // The least it can be that way; 0 for as it stands.
+    property real leastW
+    property real leastH
 }

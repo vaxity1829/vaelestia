@@ -158,6 +158,13 @@ Item {
             }
 
             Chip {
+                icon: "align_horizontal_center"
+                label: "Smart guides"
+                active: WidgetStore.smart
+                onClicked: WidgetStore.smart = !WidgetStore.smart
+            }
+
+            Chip {
                 icon: WidgetStore.grid ? "grid_on" : "grid_off"
                 label: "Lock to grid"
                 active: WidgetStore.grid
@@ -199,8 +206,8 @@ Item {
         y: root.below ? root.height + Tokens.spacing.small : -height - Tokens.spacing.small
         readonly property bool several: WidgetStore.picked.length > 1
 
-        width: Math.max(add.width, list.width, grids.width, hintBox.width, group.width)
-        height: root.open === "add" ? add.height : root.open === "list" ? list.height : root.open === "guides" ? grids.height : several ? group.height : hintBox.height
+        width: Math.max(add.width, list.width, grids.width, hintBox.width, group.width, arrange.width)
+        height: root.open === "add" ? add.height : root.open === "list" ? list.height : root.open === "guides" ? grids.height : several ? group.height + Tokens.spacing.small + arrange.height : hintBox.height
 
         Panel {
             id: add
@@ -411,6 +418,67 @@ Item {
             }
         }
 
+        // Lining several up and spacing them evenly, under what to do with them.
+        StyledRect {
+            id: arrange
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: group.height + Tokens.spacing.small
+            visible: group.visible
+            width: ways.implicitWidth + Tokens.padding.medium * 2
+            height: ways.implicitHeight + Tokens.padding.small * 2
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3surfaceContainer
+            scale: group.scale
+
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            Row {
+                id: ways
+
+                anchors.centerIn: parent
+                spacing: Tokens.spacing.small
+
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    leftPadding: Tokens.padding.small
+                    text: "Align"
+                }
+
+                Repeater {
+                    model: [["left", "align_horizontal_left"], ["centre", "align_horizontal_center"], ["right", "align_horizontal_right"], ["top", "align_vertical_top"], ["middle", "align_vertical_center"], ["bottom", "align_vertical_bottom"]]
+
+                    Chip {
+                        required property var modelData
+
+                        icon: modelData[1]
+                        onClicked: WidgetStore.arranging(modelData[0])
+                    }
+                }
+
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    leftPadding: Tokens.padding.small
+                    text: "Space evenly"
+                }
+
+                Repeater {
+                    model: [["across", "horizontal_distribute"], ["down", "vertical_distribute"]]
+
+                    Chip {
+                        required property var modelData
+
+                        // It takes three to have gaps to even out.
+                        opacity: WidgetStore.picked.length > 2 ? 1 : 0.38
+                        icon: modelData[1]
+                        onClicked: WidgetStore.arranging(modelData[0])
+                    }
+                }
+            }
+        }
+
         StyledRect {
             id: hintBox
 
@@ -428,7 +496,7 @@ Item {
                 color: Colours.palette.m3onSurfaceVariant
                 readonly property var entry: WidgetStore.entry(WidgetStore.selected)
 
-                text: WidgetStore.guide ? "Pull corners or sides onto the wallpaper · drag inside to move · wheel to size · Shift to not catch" : !entry ? "Click a widget to set it up · drag a box or Ctrl+click to pick several · Ctrl+Z undoes" : entry.stick ? "On a grid: drag to slide it, or off it to flatten it · corner or wheel to resize · Shift also takes it off" : WidgetStore.freeTransform ? "Drag a corner or side to stretch · the knob turns it · Flat undoes it" : "Drag to move · corner or wheel to resize · Shift for free placing"
+                text: WidgetStore.guide ? "Pull corners or sides onto the wallpaper · drag inside to move · they catch on the screen grid and each other · Shift to not catch" : !entry ? "Click a widget to set it up · drag a box or Ctrl+click to pick several · Ctrl+Z undoes" : entry.stick ? "On a grid: drag to slide it, or off it to flatten it · corner to resize, side to widen or heighten · Shift also takes it off · Alt shows distances" : WidgetStore.freeTransform ? "Drag a corner or side to stretch · the knob turns it · Flat undoes it" : "Drag to move · corner to resize, side to widen or heighten · Shift for free placing · Alt shows distances"
             }
         }
     }

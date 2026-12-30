@@ -5,8 +5,8 @@ import qs.services
 import qs.modules.widgets
 
 // The picked grid's knobs: a corner goes where it is dragged, a side takes its
-// two, the middle takes all four and the knob above turns it. Corners catch on
-// the screen's edges and middle and on other grids' corners.
+// two, the middle takes all four and the knob above turns it. What is moved
+// catches on the screen's grid, edges and middle and on other grids.
 Item {
     id: root
 
@@ -17,6 +17,8 @@ Item {
 
     // A corner has caught here.
     signal caught(x: real, y: real)
+    // What it has caught on while dragged; none clears them.
+    signal guided(guides: var)
 
     anchors.fill: parent
     visible: guide.shown && !guide.locked && !guide.leaving
@@ -35,25 +37,13 @@ Item {
     function letGo(): void {
         start = null;
         WidgetStore.busy = false;
+        guided([]);
     }
 
     // Points that would fold the grid over are not taken.
     function put(points: var): void {
         if (Quad.convex(points, 400))
             guide.corners = points.map(p => [p[0] / width, p[1] / height]);
-    }
-
-    function catchAt(x: real, y: real): var {
-        for (const g of WidgetStore.guidesOn(guide.screen)) {
-            if (g.uid === guide.uid || !g.shown)
-                continue;
-            for (const c of g.corners)
-                if (Math.hypot(c[0] * width - x, c[1] * height - y) < 14)
-                    return [c[0] * width, c[1] * height];
-        }
-        const near = (v, marks) => marks.find(m => Math.abs(m - v) < 10) ?? v;
-        const at = [near(x, [0, width / 2, width]), near(y, [0, height / 2, height])];
-        return at[0] !== x || at[1] !== y ? at : null;
     }
 
     function move(which: var, x: real, y: real, loose: bool): void {
@@ -63,22 +53,34 @@ Item {
         for (const i of which) {
             points[i][0] += x - start.x;
             points[i][1] += y - start.y;
-            const hit = loose ? null : catchAt(points[i][0], points[i][1]);
-            if (hit) {
-                points[i] = [hit[0], hit[1]];
-                if (which.length === 1 && start.on !== `${hit}`) {
-                    start.on = `${hit}`;
-                    caught(hit[0], hit[1]);
-                }
+        }
+        if (!loose) {
+            // All that move go the same way, so a side keeps its slant.
+            const by = WidgetStore.catchGrid(guide.uid, guide.screen, which.map(i => points[i]), width, height);
+            for (const i of which) {
+                points[i][0] += by.dx;
+                points[i][1] += by.dy;
             }
+            guided(by.guides);
+            const key = by.guides.map(g => `${g.x1},${g.y1}`).join(" ");
+            if (which.length === 1 && key && start.on !== key)
+                caught(points[which[0]][0], points[which[0]][1]);
+            start.on = key;
+        } else {
+            guided([]);
         }
         put(points);
     }
 
-    function turn(x: real, y: real): void {
+    function turn(x: real, y: real, loose: bool): void {
         if (!start)
             return;
-        const angle = Math.atan2(y - start.cy, x - start.cx) - Math.atan2(start.y - start.cy, start.x - start.cx);
+        let angle = Math.atan2(y - start.cy, x - start.cx) - Math.atan2(start.y - start.cy, start.x - start.cx);
+        // Settles when its top side is nearly level or at an eighth of a turn.
+        const now = Math.atan2(start.quad[1][1] - start.quad[0][1], start.quad[1][0] - start.quad[0][0]) + angle;
+        const off = Math.round(now / (Math.PI / 4)) * (Math.PI / 4) - now;
+        if (!loose && Math.abs(off) < 0.035)
+            angle += off;
         const s = Math.sin(angle);
         const c = Math.cos(angle);
         put(start.quad.map(p => {
@@ -134,7 +136,7 @@ Item {
         icon: "open_with"
         at: root.middle
         onGrabbed: (x, y) => root.grab(x, y)
-        onDragged: (x, y) => root.move([0, 1, 2, 3], x, y, true)
+        onDragged: (x, y, modifiers) => root.move([0, 1, 2, 3], x, y, modifiers & Qt.ShiftModifier)
         onDropped: root.letGo()
     }
 
@@ -144,7 +146,7 @@ Item {
         cursor: Qt.CrossCursor
         at: Qt.point((root.q[0][0] + root.q[1][0]) / 2, (root.q[0][1] + root.q[1][1]) / 2 - 34)
         onGrabbed: (x, y) => root.grab(x, y)
-        onDragged: (x, y) => root.turn(x, y)
+        onDragged: (x, y, modifiers) => root.turn(x, y, modifiers & Qt.ShiftModifier)
         onDropped: root.letGo()
     }
 }
