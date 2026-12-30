@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "playclock.hpp"
+
 namespace gsmtc {
 
 struct Session {
@@ -32,15 +34,18 @@ struct Session {
     bool repeatSupported = false;
     int repeat = 0; // 0 off, 1 track, 2 list
 
-    double position = 0; // seconds, at the moment of the snapshot
     double length = 0;
+
+    // The app's last word on where it is, and when this was read.
+    Report time;
+    double readAt = 0;
 };
 
 enum class Action { Play, Pause, Toggle, Stop, Next, Previous, Seek, Shuffle, Repeat };
 
 class Watcher {
 public:
-    // Called on the worker thread, about once a second.
+    // Called on the worker thread, about four times a second.
     using Listener = std::function<void(std::vector<Session>)>;
 
     explicit Watcher(Listener listener);

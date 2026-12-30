@@ -40,10 +40,11 @@ WidgetBase {
             return 0;
         const from = Lyrics.timeForIndex(i);
         const next = Lyrics.timeForIndex(i + 1);
-        // At the song's own speed; quicker only where the next line is due
-        // sooner than that, and not slower for a break after it.
+        // Over the whole of the line's time, so a slow line is not run through
+        // early; but where a break follows, no more than half as long again as
+        // the song's own pace would take.
         const sung = Math.max(1, (lines[i]?.length ?? 0) * pace);
-        const span = next > from ? Math.min((next - from) * 0.92, sung) : sung;
+        const span = next > from ? Math.min((next - from) * 0.95, sung * 1.5) : sung;
         return Math.max(0, Math.min(1, (position - from) / span));
     }
 
@@ -65,9 +66,15 @@ WidgetBase {
             Lyrics.clearTrack();
     }
 
+    // The words this much later than the player's clock (Bluetooth sound
+    // arrives late), or sooner.
+    readonly property real delay: cfg.timing ?? 0
+
     function sync(): void {
-        position = Players.active?.position ?? 0;
+        position = (Players.active?.position ?? 0) - delay;
     }
+
+    onDelayChanged: sync()
 
     // As StyledText takes it.
     function markup(text: string): string {
@@ -216,7 +223,7 @@ WidgetBase {
                         onClicked: {
                             const p = Players.active;
                             if (p) {
-                                p.position = Lyrics.timeForIndex(line.index);
+                                p.position = Lyrics.timeForIndex(line.index) + root.delay;
                                 root.position = Lyrics.timeForIndex(line.index);
                             }
                         }

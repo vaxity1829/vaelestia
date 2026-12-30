@@ -69,8 +69,16 @@ std::string readThumbnail(const winrt::Windows::Storage::Streams::IRandomAccessS
 struct Cache {
     std::wstring name;
     std::wstring track;
+    std::wstring title;
+    std::wstring artist;
+    std::wstring album;
     std::string art;
     int reads = 0;
+    // The time is read at every poll; the song's words only now and then, or
+    // when the app has just said something.
+    int polls = 0;
+    long long stamp = 0;
+    bool playing = false;
 };
 
 Session describe(const MediaSession& session, Cache& cache) {
@@ -99,37 +107,46 @@ Session describe(const MediaSession& session, Cache& cache) {
 
     const auto timeline = session.GetTimelineProperties();
     result.length = seconds(timeline.EndTime() - timeline.StartTime());
-    result.position = seconds(timeline.Position() - timeline.StartTime());
-    // Apps report the position now and then; advance it since the last report.
-    if (result.playing && result.length > 0) {
-        const double age = seconds(winrt::clock::now() - timeline.LastUpdatedTime());
-        if (age > 0 && age < 24 * 3600)
-            result.position += age;
-        if (result.position > result.length)
-            result.position = result.length;
-    }
+    // Read together: what the app last said, and how long ago that was now.
+    result.readAt = steadySeconds();
+    result.time.position = seconds(timeline.Position() - timeline.StartTime());
+    result.time.age = seconds(winrt::clock::now() - timeline.LastUpdatedTime());
+    result.time.stamp = timeline.LastUpdatedTime().time_since_epoch().count();
+    result.time.length = result.length;
+    result.time.playing = result.playing;
+    if (const auto rate = playback.PlaybackRate())
+        result.time.rate = rate.Value();
 
-    const auto media = session.TryGetMediaPropertiesAsync().get();
-    if (media) {
-        result.title = text(media.Title());
-        result.artist = text(media.Artist());
-        result.album = text(media.AlbumTitle());
-        const std::wstring track = result.title + L'\n' + result.artist;
-        if (track != cache.track) {
-            cache.track = track;
-            cache.art.clear();
-            cache.reads = 0;
-        }
-        // The picture often trails the title by a moment, so read it a few times.
-        if (cache.reads < 3) {
-            ++cache.reads;
-            try {
-                cache.art = readThumbnail(media.Thumbnail());
-            } catch (const winrt::hresult_error&) {
+    const bool regular = cache.polls++ % 4 == 0;
+    const bool said = result.time.stamp != cache.stamp || result.playing != cache.playing;
+    cache.stamp = result.time.stamp;
+    cache.playing = result.playing;
+    if (regular || said) {
+        if (const auto media = session.TryGetMediaPropertiesAsync().get()) {
+            cache.title = text(media.Title());
+            cache.artist = text(media.Artist());
+            cache.album = text(media.AlbumTitle());
+            const std::wstring track = cache.title + L'\n' + cache.artist;
+            const bool changed = track != cache.track;
+            if (changed) {
+                cache.track = track;
+                cache.art.clear();
+                cache.reads = 0;
+            }
+            // The picture often trails the title by a moment, so read it a few times.
+            if (cache.reads < 3 && (regular || changed)) {
+                ++cache.reads;
+                try {
+                    cache.art = readThumbnail(media.Thumbnail());
+                } catch (const winrt::hresult_error&) {
+                }
             }
         }
-        result.art = cache.art;
     }
+    result.title = cache.title;
+    result.artist = cache.artist;
+    result.album = cache.album;
+    result.art = cache.art;
     return result;
 }
 
@@ -200,7 +217,7 @@ struct Watcher::State {
                 std::deque<Command> pending;
                 {
                     std::unique_lock lock(mutex);
-                    wake.wait_for(lock, std::chrono::seconds(1), [this] { return stopping || !commands.empty(); });
+                    wake.wait_for(lock, std::chrono::milliseconds(250), [this] { return stopping || !commands.empty(); });
                     if (stopping)
                         break;
                     pending.swap(commands);

@@ -206,7 +206,8 @@ Singleton {
                     otherColour: "onSurface",
                     otherOpacity: 0.45,
                     sweep: true,
-                    hideEmpty: true
+                    hideEmpty: true,
+                    timing: 0
                 },
                 schema: [
                     {
@@ -254,6 +255,14 @@ Singleton {
                         key: "sweep",
                         label: "Light up words as they are sung",
                         kind: "toggle"
+                    },
+                    {
+                        key: "timing",
+                        label: "Words later by (seconds)",
+                        kind: "slider",
+                        from: -3,
+                        to: 3,
+                        step: 0.1
                     },
                     {
                         key: "hideEmpty",

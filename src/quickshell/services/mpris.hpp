@@ -3,7 +3,6 @@
 // Quickshell.Services.Mpris on Windows: one player per application that
 // publishes to Windows' media controls (see gsmtc.hpp).
 
-#include <qelapsedtimer.h>
 #include <qhash.h>
 #include <qobject.h>
 #include <qqmlengine.h>
@@ -110,7 +109,7 @@ private:
     const QString m_uniqueId;
     gsmtc::Session m_session;
     QString m_artUrl;
-    QElapsedTimer m_since; // age of m_session.position
+    gsmtc::PlayClock m_clock;
 };
 
 class Mpris : public QObject {

@@ -35,22 +35,16 @@ QString artUrl(const std::string& bytes) {
 MprisPlayer::MprisPlayer(gsmtc::Watcher* watcher, const QString& uniqueId, QObject* parent)
     : QObject(parent)
     , m_watcher(watcher)
-    , m_uniqueId(uniqueId) {
-    m_since.start();
-}
+    , m_uniqueId(uniqueId) {}
 
 void MprisPlayer::update(const gsmtc::Session& session) {
     const gsmtc::Session old = m_session;
-    const double shown = position();
     m_session = session;
-    m_since.restart();
 
     const bool newTrack = old.title != session.title || old.artist != session.artist;
-    // Apps report where they are unevenly, some only to the second. Followed
-    // to the letter, lyrics and progress bars hurry and stall: the clock leans
-    // towards each report instead, and jumps only for a seek.
-    if (!newTrack && old.playing && session.playing && qAbs(session.position - shown) < 1.5)
-        m_session.position = shown + (session.position - shown) * 0.25;
+    if (newTrack)
+        m_clock.reset();
+    m_clock.update(session.time, session.readAt);
     const bool newArt = old.art != session.art;
     if (newArt)
         m_artUrl = artUrl(session.art);
@@ -132,9 +126,10 @@ QString MprisPlayer::trackArtUrl() const {
 }
 
 double MprisPlayer::position() const {
-    if (!m_session.playing || m_session.length <= 0)
-        return m_session.position;
-    return qMin(m_session.position + static_cast<double>(m_since.elapsed()) / 1000.0, m_session.length);
+    // Without a length there is no timeline to run along (a live stream).
+    if (m_session.length <= 0)
+        return m_session.time.position;
+    return m_clock.at(gsmtc::steadySeconds());
 }
 
 double MprisPlayer::length() const {

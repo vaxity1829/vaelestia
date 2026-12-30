@@ -603,8 +603,10 @@ void Lyrics::tryNetEase(int reqId) {
         const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
         const QJsonArray songs = doc.object().value(u"result"_s).toObject().value(u"songs"_s).toArray();
 
-        // Find best match by artist substring
+        // Among the artist's matches, the one closest in length to what is
+        // playing: another cut of the song has its lines at other times.
         qint64 bestId = -1;
+        double bestGap = std::numeric_limits<double>::max();
         for (const auto& v : songs) {
             const QJsonObject s = v.toObject();
             const QJsonArray artists = s.value(u"artists"_s).toArray();
@@ -613,8 +615,12 @@ void Lyrics::tryNetEase(int reqId) {
             }
             const QString sArtist = artists.first().toObject().value(u"name"_s).toString();
             if (containsCi(m_artist, sArtist) || containsCi(sArtist, m_artist)) {
-                bestId = static_cast<qint64>(s.value(u"id"_s).toDouble());
-                break;
+                const double length = s.value(u"duration"_s).toDouble() / 1000.0;
+                const double gap = m_duration > 0 && length > 0 ? qAbs(length - m_duration) : 1e9;
+                if (bestId < 0 || gap < bestGap) {
+                    bestId = static_cast<qint64>(s.value(u"id"_s).toDouble());
+                    bestGap = gap;
+                }
             }
         }
 
