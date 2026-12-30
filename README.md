@@ -126,7 +126,7 @@ playing, weather, system load, a calendar, an audio visualiser, your own text an
 a picture.
 
 <p align="center">
-<img src="docs/images/widgets-2.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
+<img src="docs/images/widgets-3.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
 <img src="docs/images/widgets-grid-3.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
 </p>
 
