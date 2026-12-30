@@ -127,7 +127,7 @@ a picture.
 
 <p align="center">
 <img src="docs/images/widgets.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
-<img src="docs/images/widgets-grid.webp" alt="Edit mode, with a clock and a calendar lying on a floor grid, and the grid's settings" width="100%">
+<img src="docs/images/widgets-grid-2.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
 </p>
 
 - In edit mode, drag a widget to move it, and drag a corner or turn the wheel
