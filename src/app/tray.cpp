@@ -20,6 +20,7 @@
 #include "settings/common.hpp"
 #include "quickshell/explorer.hpp"
 #include "corners.hpp"
+#include "desktop.hpp"
 #include "desktopui.hpp"
 #include "media.hpp"
 #include "minimize.hpp"
@@ -54,6 +55,7 @@ constexpr auto kTaskbarKey = u"hideTaskbar";
 constexpr auto kMinimizeKey = u"keepFromMinimising";
 constexpr auto kBindsKey = u"windowShortcuts";
 constexpr auto kCornersKey = u"roundCorners";
+constexpr auto kDesktopMenuKey = u"desktopMenu";
 
 // The mini taskbar (shims/qs/modules/drawers/Dock.qml): its switches, with
 // what each starts as, and its two sizes with their limits.
@@ -67,6 +69,7 @@ constexpr Switch kDockSwitches[] = {
     { u"dockMagnify", true },
     { u"dockOverFullscreen", true },
     { u"dockPeek", true },
+    { u"dockLauncher", false },
 };
 struct Number {
     const char16_t* key;
@@ -99,6 +102,8 @@ enum Item : UINT {
     BlockMinimize,
     ReplaceShell,
     RoundCorners,
+    DesktopMenu,
+    EditWidgets,
     Restart,
     Quit
 };
@@ -154,6 +159,7 @@ QVariantMap options() {
     add(kBindsKey, isOn(kBindsKey, true));
     add(kTaskbarKey, isOn(kTaskbarKey, true));
     add(kMinimizeKey, isOn(kMinimizeKey));
+    add(kDesktopMenuKey, isOn(kDesktopMenuKey, true));
     add(kAutostartKey, isOn(kReplaceKey) || startsWithWindows());
     add(kPowerKey, isOn(kPowerKey, true));
     add(kIdleKey, isOn(kIdleKey, true));
@@ -335,7 +341,7 @@ void resetColours() {
 void resetSwitches() {
     for (const auto& [key, on] : { std::pair(kCornersKey, true), std::pair(kWindowsKey, true),
              std::pair(kBindsKey, true), std::pair(kTaskbarKey, true), std::pair(kMinimizeKey, false),
-             std::pair(kPowerKey, true), std::pair(kIdleKey, true) })
+             std::pair(kPowerKey, true), std::pair(kIdleKey, true), std::pair(kDesktopMenuKey, true) })
         setFromSettings(QString::fromUtf16(key), on);
 }
 
@@ -455,6 +461,12 @@ void runItem(UINT item) {
     case RoundCorners:
         flip(kCornersKey, false);
         break;
+    case DesktopMenu:
+        flip(kDesktopMenuKey, true);
+        break;
+    case EditWidgets:
+        invoke(u"widgets.edit"_s);
+        break;
     case Restart:
         // Under vaelestia-host, it does the starting.
         if (qEnvironmentVariableIntValue("CAELESTIA_HOST") == 1) {
@@ -481,6 +493,7 @@ void showMenu(HWND window) {
     AppendMenuW(menu, MF_STRING, Dashboard, L"Open dashboard");
     AppendMenuW(menu, MF_STRING, Settings, L"Shell settings");
     AppendMenuW(menu, MF_STRING, Hotkeys, L"Edit hotkeys");
+    AppendMenuW(menu, MF_STRING, EditWidgets, L"Edit desktop widgets");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, checked(settings.value(QString::fromUtf16(kPowerKey), true).toBool()), PowerActions,
         L"Allow power actions (shut down, sleep, log out)");
@@ -499,6 +512,7 @@ void showMenu(HWND window) {
     AppendMenuW(menu, checked(replacing), ReplaceShell, L"Replace Explorer's taskbar and menus");
     AppendMenuW(menu, checked(isOn(kCornersKey) && corners::installed()), RoundCorners,
         L"Round window corners like the shell's");
+    AppendMenuW(menu, checked(isOn(kDesktopMenuKey, true)), DesktopMenu, L"Shell menu on the desktop's right click");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, Restart, L"Restart");
     AppendMenuW(menu, MF_STRING, Quit, L"Quit");
@@ -615,6 +629,7 @@ void applyDesktopSettings() {
     static const bool connected = [] {
         QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [] {
             removeInputHooks();
+            stopDesktopMenu();
             guardPanels(false);
             hideWindowsVolume(false);
             stopWatchingBrightness();
@@ -644,6 +659,7 @@ void applyDesktopSettings() {
     hideWindowsVolume(true); // the shell has its own, whatever else is on
     guardPanels(replacing, [](const char* name) { invoke(u"drawers.toggle:"_s + QLatin1String(name)); });
 
+    setDesktopMenu(isOn(kDesktopMenuKey, true));
     installInputHooks([] { invoke(u"drawers.toggle:launcher"_s); },
         { .tapOpensLauncher = isOn(kWindowsKey, true), .binds = isOn(kBindsKey, true), .replacesExplorer = replacing,
             .openDrawer = [](const char* name) { invoke(u"drawers.toggle:"_s + QLatin1String(name)); } });

@@ -27,6 +27,7 @@
 #include <qtimer.h>
 
 #include "app/backdropblur.hpp"
+#include "app/desktop.hpp"
 #include "app/setup.hpp"
 #include "app/thumbnails.hpp"
 #include "app/tray.hpp"
@@ -203,6 +204,9 @@ void setUpText() {
 
 int main(int argc, char* argv[]) {
     qputenv("QT_QUICK_FLICKABLE_WHEEL_DECELERATION", "10000");
+    // The shell's windows are see-through: colour fringes on large text, which
+    // Qt would draw for an opaque one, look like a poor picture there.
+    qputenv("QSG_DISTANCEFIELD_ANTIALIASING", "gray");
     preferDisplayAdapter();
 
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -264,6 +268,7 @@ int main(int argc, char* argv[]) {
         QStandardPaths::writableLocation(QStandardPaths::DownloadLocation), u"https://api.github.com"_s,
         u"https://github.com"_s, &app);
     qmlRegisterSingletonInstance("Vaelestia", 1, 0, "Updates", updates);
+    qmlRegisterSingletonInstance("Vaelestia", 1, 0, "Desktop", app::Desktop::instance());
     QObject::connect(updates, &app::Updates::found, &app, [](const QString& version) {
         namespace shell = caelestia::shell;
         shell::Toaster::instance()->toast(u"Update available"_s, u"Version %1 is in Settings > Updates"_s.arg(version),
@@ -275,6 +280,8 @@ int main(int argc, char* argv[]) {
     engine.load(QUrl(u"qrc:/qt/qml/qs/shell.qml"_s));
     if (engine.rootObjects().isEmpty())
         return -1;
+    // The desktop's widgets and menu, which upstream has no place for.
+    engine.load(QUrl(u"qrc:/qt/qml/qs/modules/widgets/Widgets.qml"_s));
 
     qInfo() << "[Shell] Caelestia Windows shell started (Qt" << QT_VERSION_STR << ")";
 

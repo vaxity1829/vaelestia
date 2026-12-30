@@ -28,6 +28,9 @@ class Region : public QQuickItem {
 
     Q_PROPERTY(QQmlListProperty<Region> regions READ regions NOTIFY regionsChanged)
     Q_PROPERTY(Intersection::Enum intersection READ intersection WRITE setIntersection NOTIFY intersectionChanged)
+    // Not Quickshell's: more rectangles, in window coordinates, for a mask made
+    // of a list (the desktop widgets).
+    Q_PROPERTY(QList<QRectF> rects MEMBER m_rects NOTIFY changed)
 
 public:
     explicit Region(QQuickItem* parent = nullptr);
@@ -62,6 +65,7 @@ private:
     void watch(Region* child);
 
     QList<Region*> m_regions;
+    QList<QRectF> m_rects;
     Intersection::Enum m_intersection = Intersection::Combine;
 };
 

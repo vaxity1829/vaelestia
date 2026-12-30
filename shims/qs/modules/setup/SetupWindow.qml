@@ -17,6 +17,8 @@ Window {
     property bool removal
     readonly property bool removing: setup.uninstalling || removal
     readonly property bool updating: setup.installedVersion !== ""
+    readonly property bool downgrading: setup.downgrading
+    readonly property string verb: downgrading ? "Downgrade" : updating ? "Update" : "Install"
 
     // Which page of questions; the switches' positions.
     property int page
@@ -177,8 +179,45 @@ Window {
 
             Heading {
                 theme: shellTheme
-                title: window.updating ? "Update Vaelestia" : "Install Vaelestia"
-                detail: window.updating ? "Version " + setup.installedVersion + " is installed. This is version " + setup.version + "." : "Version " + setup.version
+                title: window.verb + " Vaelestia"
+                detail: window.updating ? "Version " + setup.installedVersion + " is installed. This is version " + setup.version + (window.downgrading ? ", which is older." : ".") : "Version " + setup.version
+            }
+
+            // Going back to an older one: said before anything is done.
+            StyledRect {
+                Layout.fillWidth: true
+                Layout.bottomMargin: Tokens.spacing.small
+                visible: window.downgrading
+                implicitHeight: warning.implicitHeight + Tokens.padding.medium * 2
+                radius: Tokens.rounding.medium
+                color: shellTheme.m3errorContainer
+
+                RowLayout {
+                    id: warning
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: Tokens.padding.large
+                    anchors.rightMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.medium
+
+                    SetupIcon {
+                        theme: shellTheme
+                        color: shellTheme.m3onErrorContainer
+                        size: 24
+                        text: "warning"
+                    }
+
+                    SetupText {
+                        Layout.fillWidth: true
+                        theme: shellTheme
+                        color: shellTheme.m3onErrorContainer
+                        text: "This is a downgrade. Newer features will go away, and settings or widgets saved by " + setup.installedVersion + " may be lost."
+                        font: Tokens.font.body.small
+                        wrapMode: Text.Wrap
+                    }
+                }
             }
 
             Choice {
@@ -380,7 +419,7 @@ Window {
 
             Heading {
                 theme: shellTheme
-                title: setup.state === 3 ? "That did not work" : window.removing ? "Vaelestia has been removed" : window.updating ? "Vaelestia is up to date" : "Vaelestia is installed"
+                title: setup.state === 3 ? "That did not work" : window.removing ? "Vaelestia has been removed" : window.downgrading ? "Vaelestia has been downgraded" : window.updating ? "Vaelestia is up to date" : "Vaelestia is installed"
                 detail: setup.state === 3 ? setup.error : window.removing ? "" : window.replacing ? "It takes Explorer's place from the next time you sign in." : "Right-click its icon in the tray for options."
             }
 
@@ -432,7 +471,8 @@ Window {
             visible: setup.state === 0 && !window.removing
             theme: shellTheme
             filled: true
-            text: window.page === 0 ? "Next" : window.updating ? "Update" : "Install"
+            danger: window.downgrading && window.page > 0
+            text: window.page === 0 ? "Next" : window.verb
             disabled: window.blocked
             onClicked: window.advance()
         }

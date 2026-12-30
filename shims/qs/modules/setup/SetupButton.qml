@@ -12,14 +12,16 @@ StyledRect {
     property string icon
     property bool filled
     property bool disabled
-    readonly property color foreground: disabled ? Qt.alpha(theme.m3onSurface, 0.38) : filled ? theme.m3onPrimary : theme.m3onSecondaryContainer
+    // Red: for what takes something away.
+    property bool danger
+    readonly property color foreground: disabled ? Qt.alpha(theme.m3onSurface, 0.38) : danger ? theme.m3onErrorContainer : filled ? theme.m3onPrimary : theme.m3onSecondaryContainer
 
     signal clicked
 
     implicitWidth: Math.max(96, content.implicitWidth + Tokens.padding.large * 2)
     implicitHeight: 40
     radius: layer.pressed ? Tokens.rounding.medium : height / 2
-    color: disabled ? Qt.alpha(theme.m3onSurface, 0.12) : filled ? theme.m3primary : theme.m3secondaryContainer
+    color: disabled ? Qt.alpha(theme.m3onSurface, 0.12) : danger ? theme.m3errorContainer : filled ? theme.m3primary : theme.m3secondaryContainer
 
     Behavior on radius {
         Anim {

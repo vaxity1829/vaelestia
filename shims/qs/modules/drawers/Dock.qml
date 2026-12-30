@@ -14,8 +14,9 @@ import qs.services
 // (or stays up) and lists the windows of the workspace: click to bring one up,
 // click the one in use to minimise it, middle click to close it. It shows
 // itself for a moment when a window is minimised. Its settings are on the
-// Settings page of the same name. On a workspace with no windows there is
-// nothing to list, and the edge opens the launcher instead.
+// Settings page of the same name. It can lead with a button that opens the
+// launcher. Without that, a workspace with no windows has nothing to list, and
+// the edge opens the launcher instead.
 Item {
     id: root
 
@@ -39,6 +40,10 @@ Item {
     readonly property bool magnify: options.dockMagnify ?? true
     readonly property real magnification: magnify ? (options.dockMagnification ?? 160) / 100 : 1
     readonly property int iconSize: options.dockIconSize ?? 28
+    readonly property bool launcherButton: (options.dockLauncher ?? false) && Config.launcher.enabled
+    // Where the windows start in the row, and how many icons it has in all.
+    readonly property int first: launcherButton ? 1 : 0
+    readonly property int count: first + windows.length
 
     readonly property int entrySize: iconSize + 16
     readonly property real gap: Tokens.spacing.extraSmall
@@ -55,8 +60,8 @@ Item {
     readonly property real overflow: Math.max(0, Math.ceil(entrySize * (magnification - 1)) - Tokens.padding.small) * zoom
 
     readonly property bool hovered: trigger.hovered || hover.hovered
-    readonly property bool allowed: enabledInSettings && !screenState.launcher && windows.length > 0 && (!fullscreen || (options.dockOverFullscreen ?? true))
-    readonly property bool launches: enabledInSettings && Config.launcher.enabled && !fullscreen && windows.length === 0
+    readonly property bool allowed: enabledInSettings && !screenState.launcher && count > 0 && (!fullscreen || (options.dockOverFullscreen ?? true))
+    readonly property bool launches: enabledInSettings && Config.launcher.enabled && !fullscreen && count === 0
     // Not over a fullscreen app, which it would cover.
     readonly property bool pinned: alwaysVisible && !fullscreen
     property bool wanted
@@ -74,7 +79,7 @@ Item {
         if (zoom <= 0)
             return 1;
         const slot = entrySize + gap;
-        const rest = (index + 0.5 - windows.length / 2) * slot;
+        const rest = (index + 0.5 - count / 2) * slot;
         const near = Math.abs(pointer - rest) / (slot * 2.4);
         return near >= 1 ? 1 : 1 + (magnification - 1) * zoom * (1 + Math.cos(Math.PI * near)) / 2;
     }
@@ -192,6 +197,66 @@ Item {
         anchors.bottomMargin: Tokens.padding.small
         spacing: root.gap
 
+        // The launcher's button: Vaelestia's star on a disc of its own, so that
+        // it is not taken for one of the windows.
+        Item {
+            id: launcher
+
+            readonly property real zoomed: root.scaleOf(0)
+            readonly property bool pointed: root.over && Math.abs(root.pointer - (x + width / 2 - row.width / 2)) <= (width + root.gap) / 2
+
+            function press(): void {
+                root.wanted = false;
+                root.screenState.launcher = true;
+            }
+
+            anchors.bottom: parent.bottom
+            visible: root.launcherButton
+            width: root.entrySize * zoomed
+            height: width
+
+            MouseArea {
+                id: launch
+
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: launcher.press()
+            }
+
+            // Down to the screen's bottom edge, as under the other icons.
+            MouseArea {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.bottom
+                height: Tokens.padding.small + root.edge
+                cursorShape: Qt.PointingHandCursor
+                onClicked: launcher.press()
+            }
+
+            StyledRect {
+                id: disc
+
+                // Drawn once at its largest and scaled down, like the icons.
+                readonly property real largest: Math.ceil((root.iconSize + 8) * root.magnification)
+
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: -2 * launcher.zoomed
+                width: largest
+                height: largest
+                radius: largest / 2
+                color: launcher.pointed ? Qt.tint(Colours.palette.m3primary, Qt.alpha(Colours.palette.m3onPrimary, launch.pressed ? 0.2 : 0.1)) : Colours.palette.m3primary
+                scale: (root.iconSize + 8) * launcher.zoomed / largest * (launch.pressed ? 0.9 : 1)
+
+                Logo {
+                    anchors.centerIn: parent
+                    width: parent.width * 0.8
+                    height: width
+                    topColour: Colours.palette.m3onPrimary
+                    bottomColour: Colours.palette.m3onPrimary
+                }
+            }
+        }
+
         Repeater {
             model: root.windows
 
@@ -203,7 +268,7 @@ Item {
 
                 readonly property bool minimized: modelData.lastIpcObject.hidden ?? false
                 readonly property bool current: !minimized && Hypr.activeToplevel === modelData
-                readonly property real zoomed: root.scaleOf(index)
+                readonly property real zoomed: root.scaleOf(root.first + index)
 
                 function press(button: int): void {
                     const action = button === Qt.MiddleButton ? "closewindow" : entry.current ? "minimizewindow" : "focuswindow";

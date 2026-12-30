@@ -22,6 +22,7 @@
 #include <QStandardPaths>
 #include <QThread>
 #include <QTimer>
+#include <QVersionNumber>
 
 #include <windows.h>
 #include <dwmapi.h>
@@ -363,6 +364,12 @@ void Setup::chooseFolder() {
 
 QString Setup::version() const {
     return QCoreApplication::applicationVersion();
+}
+
+bool Setup::downgrading() const {
+    // Normalised, so that 1.2 and 1.2.0 are the same version.
+    return QVersionNumber::fromString(m_installedVersion).normalized()
+        > QVersionNumber::fromString(version()).normalized();
 }
 
 void Setup::setFolder(const QString& folder) {

@@ -38,6 +38,14 @@ PageBase {
         }
 
         ToggleRow {
+            text: Tr.tr("Launcher button")
+            subtext: Tr.tr("Vaelestia's icon, first in the bar, opens the launcher")
+            disabled: !root.shown
+            checked: root.options.dockLauncher ?? false
+            onToggled: WinShell.set("dockLauncher", checked)
+        }
+
+        ToggleRow {
             text: Tr.tr("Always visible")
             subtext: Tr.tr("Stays up, and maximised windows stop above it")
             disabled: !root.shown

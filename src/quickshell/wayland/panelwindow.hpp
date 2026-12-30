@@ -243,6 +243,7 @@ private:
     void updateClickThrough();
     void applyWindowStyles();
     void placeOnDesktop();
+    void keepOnDesktop(bool now = false); // the widgets' window
     void releaseAppBar();
     // Registers/updates the appbar so the work area excludes this window.
     void updateAppBar();
@@ -260,6 +261,7 @@ private:
     bool m_aboveWindows = true;
     bool m_clickThrough = false;
     bool m_holdsKeyboard = false; // as of the last updateGeometry()
+    int m_sinceOrdered = 0; // polls since keepOnDesktop() looked
     int m_appBarEdge = -1; // ABE_* edge, -1 for none
     quintptr m_appBarWindow = 0; // HWND while an appbar is registered
     QRect m_lastScreenGeometry;

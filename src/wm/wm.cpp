@@ -596,6 +596,10 @@ void toggleInSpecial(HWND window) {
 void focusWindow(HWND window) {
     adopt();
     if (!home.contains(window)) {
+        // The shell's own Settings window is not arranged into workspaces, but it
+        // can still be minimised, and asking for the foreground does not undo that.
+        if (IsIconic(window))
+            ShowWindowAsync(window, SW_RESTORE);
         activate(window);
         return;
     }

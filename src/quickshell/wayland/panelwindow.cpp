@@ -153,7 +153,11 @@ QRect areaWithoutTaskbar(QScreen* screen) {
 } // namespace
 
 QRect PanelWindow::layoutArea(QScreen* screen) const {
-    // The wallpaper belongs behind the taskbar; panels do not.
+    // The wallpaper belongs behind the taskbar; panels do not. The desktop's
+    // widgets and menu are placed on the whole screen, so that nothing moves
+    // when the widgets come to the front to be edited.
+    if (title() == u"caelestia-widgets"_s || title() == u"caelestia-desktopmenu"_s)
+        return screen->geometry();
     return m_layer >= WlrLayer::Top ? areaWithoutTaskbar(screen) : screen->geometry();
 }
 
@@ -275,8 +279,10 @@ void PanelWindow::setLayer(WlrLayer::Enum value) {
     m_layer = value;
     const bool onTop = value >= WlrLayer::Top;
     setFlag(Qt::WindowStaysOnTopHint, onTop);
-    setFlag(Qt::WindowStaysOnBottomHint, !onTop);
+    // The widgets are kept in place by hand: see keepOnDesktop().
+    setFlag(Qt::WindowStaysOnBottomHint, !onTop && title() != u"caelestia-widgets"_s);
     updateGeometry();
+    keepOnDesktop(true);
     emit layerChanged();
 }
 
@@ -517,6 +523,87 @@ void PanelWindow::placeOnDesktop() {
 
 namespace {
 
+// What the widgets lie on: the Windows desktop, or the shell's own wallpaper.
+bool underWidgets(HWND window) {
+    if (!IsWindowVisible(window))
+        return false;
+    wchar_t name[32]{};
+    GetClassNameW(window, name, 31);
+    if (wcscmp(name, L"Progman") == 0)
+        return true;
+    if (wcscmp(name, L"WorkerW") == 0)
+        return FindWindowExW(window, nullptr, L"SHELLDLL_DefView", nullptr) != nullptr;
+    DWORD process = 0;
+    GetWindowThreadProcessId(window, &process);
+    if (process != GetCurrentProcessId())
+        return false;
+    wchar_t title[32]{};
+    InternalGetWindowText(window, title, 31);
+    return wcscmp(title, L"caelestia-background") == 0;
+}
+
+bool topmost(HWND window) {
+    return (GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+}
+
+// A window the widgets must not cover: an app's (the shell's settings window
+// included), not a panel, a tool window or one that only says it is visible.
+bool appWindow(HWND window) {
+    if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOOLWINDOW))
+        return false;
+    RECT rect{};
+    if (!GetWindowRect(window, &rect) || IsRectEmpty(&rect))
+        return false;
+    BOOL cloaked = FALSE;
+    return !(SUCCEEDED(DwmGetWindowAttribute(window, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked);
+}
+
+} // namespace
+
+// The widgets sit on the desktop: over it and under every app. Nothing in
+// Windows keeps a window there (showing the desktop brings the desktop over
+// everything), so this looks a few times a second and puts them back.
+void PanelWindow::keepOnDesktop(bool now) {
+    if (title() != u"caelestia-widgets"_s || m_layer >= WlrLayer::Top || !isVisible() || !handle())
+        return;
+    if (!now && ++m_sinceOrdered < 12)
+        return;
+    m_sinceOrdered = 0;
+    if (flags().testFlag(Qt::WindowStaysOnBottomHint))
+        setFlag(Qt::WindowStaysOnBottomHint, false);
+
+    const HWND own = reinterpret_cast<HWND>(winId());
+    HWND floor = nullptr; // the highest of what must be under the widgets
+    bool passed = false; // the widgets, on the way down from the top
+    bool overApp = false;
+    for (HWND window = GetTopWindow(nullptr); window; window = GetWindow(window, GW_HWNDNEXT)) {
+        if (window == own) {
+            passed = true;
+        } else if (underWidgets(window)) {
+            floor = window;
+            break;
+        } else if (passed && !overApp) {
+            overApp = appWindow(window);
+        }
+    }
+    // Fine where it is: above the desktop, and over no app.
+    if (!floor || (passed && !overApp && !topmost(own)))
+        return;
+
+    HWND above = GetWindow(floor, GW_HWNDPREV);
+    if (above == own)
+        above = GetWindow(above, GW_HWNDPREV);
+    constexpr UINT only = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+    if (above && !topmost(above)) {
+        SetWindowPos(own, above, 0, 0, 0, 0, only);
+    } else { // to the top of the ordinary windows: only the desktop is there
+        SetWindowPos(own, HWND_TOPMOST, 0, 0, 0, 0, only);
+        SetWindowPos(own, HWND_NOTOPMOST, 0, 0, 0, 0, only);
+    }
+}
+
+namespace {
+
 struct Reservation {
     HMONITOR monitor;
     int edge;
@@ -674,6 +761,7 @@ void PanelWindow::showEvent(QShowEvent* event) {
     applyWindowStyles();
     updateGeometry();
     updateClickThrough();
+    keepOnDesktop(true);
 }
 
 void PanelWindow::hideEvent(QHideEvent* event) {
@@ -692,6 +780,7 @@ void PanelWindow::poll() {
     // and would leave a see-through area swallowing clicks.
     applyWindowStyles();
     placeOnDesktop();
+    keepOnDesktop();
 }
 
 // ── FloatingWindow ───────────────────────────────────────────────────────────

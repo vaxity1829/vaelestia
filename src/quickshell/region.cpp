@@ -58,6 +58,7 @@ bool Region::accepts(const QSizeF& window, const QPointF& point) const {
     const bool hole = m_intersection == Intersection::Xor || m_intersection == Intersection::Subtract;
     QList<QRectF> rects;
     combine(rects, sceneRect(), hole ? Intersection::Combine : m_intersection);
+    rects += m_rects;
     for (auto* region : std::as_const(m_regions))
         region->collect(rects);
     if (hole)
@@ -67,6 +68,7 @@ bool Region::accepts(const QSizeF& window, const QPointF& point) const {
 
 void Region::collect(QList<QRectF>& out) const {
     combine(out, sceneRect(), m_intersection);
+    out += m_rects;
     for (auto* region : std::as_const(m_regions))
         region->collect(out);
 }

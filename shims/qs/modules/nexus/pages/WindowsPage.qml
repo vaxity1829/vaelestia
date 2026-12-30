@@ -7,6 +7,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Windows
 import qs.modules.nexus.common
+import qs.modules.widgets
 
 PageBase {
     id: root
@@ -46,6 +47,26 @@ PageBase {
             text: Tr.tr("Keep windows from minimising")
             checked: root.options.keepFromMinimising ?? false
             onToggled: WinShell.set("keepFromMinimising", checked)
+        }
+
+        SectionHeader {
+            text: Tr.tr("Desktop")
+        }
+
+        ToggleRow {
+            first: true
+            text: Tr.tr("Shell menu on the desktop's right click")
+            subtext: Tr.tr("Desktop icons keep Windows' own menu, and so does Shift + right click")
+            checked: root.options.desktopMenu ?? false
+            onToggled: WinShell.set("desktopMenu", checked)
+        }
+
+        RowButton {
+            last: true
+            icon: "widgets"
+            text: Tr.tr("Edit desktop widgets")
+            subtext: Tr.tr("Clock, lyrics, what's playing and more")
+            onClicked: WidgetStore.edit("")
         }
 
         SectionHeader {

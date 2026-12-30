@@ -41,10 +41,16 @@ MprisPlayer::MprisPlayer(gsmtc::Watcher* watcher, const QString& uniqueId, QObje
 
 void MprisPlayer::update(const gsmtc::Session& session) {
     const gsmtc::Session old = m_session;
+    const double shown = position();
     m_session = session;
     m_since.restart();
 
     const bool newTrack = old.title != session.title || old.artist != session.artist;
+    // Apps report where they are unevenly, some only to the second. Followed
+    // to the letter, lyrics and progress bars hurry and stall: the clock leans
+    // towards each report instead, and jumps only for a seek.
+    if (!newTrack && old.playing && session.playing && qAbs(session.position - shown) < 1.5)
+        m_session.position = shown + (session.position - shown) * 0.25;
     const bool newArt = old.art != session.art;
     if (newArt)
         m_artUrl = artUrl(session.art);

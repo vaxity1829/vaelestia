@@ -18,6 +18,8 @@ class Setup : public QObject {
     Q_PROPERTY(bool uninstalling READ uninstalling CONSTANT)
     Q_PROPERTY(QString version READ version CONSTANT)
     Q_PROPERTY(QString installedVersion READ installedVersion CONSTANT)
+    // What is installed is newer than this.
+    Q_PROPERTY(bool downgrading READ downgrading CONSTANT)
     // Where it is installed now; empty when it is not.
     Q_PROPERTY(QString installedFolder READ installedFolder CONSTANT)
     Q_PROPERTY(QString folder READ folder WRITE setFolder NOTIFY folderChanged)
@@ -50,6 +52,7 @@ public:
     [[nodiscard]] bool uninstalling() const { return m_uninstalling; }
     [[nodiscard]] QString version() const;
     [[nodiscard]] QString installedVersion() const { return m_installedVersion; }
+    [[nodiscard]] bool downgrading() const;
     [[nodiscard]] QString installedFolder() const { return m_installedFolder; }
     [[nodiscard]] QString folder() const { return m_folder; }
     void setFolder(const QString& folder);

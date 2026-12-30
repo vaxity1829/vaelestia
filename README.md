@@ -3,11 +3,11 @@
 <h1>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.png">
-  <img src="docs/images/wordmark-light.png" alt="Vaelestia" width="440">
+  <img src="docs/images/wordmark-light.png" alt="Vaelestia: Caelestia for Windows 11" width="440">
 </picture>
 </h1>
 
-**The Caelestia shell, ported to Windows 11.**
+**Caelestia for Windows 11: the Caelestia shell ported to Windows, with a lot more built on top.**
 
 [![Release](https://img.shields.io/github/v/release/vaxity1829/vaelestia?style=for-the-badge&color=cbbfe6&labelColor=17171c)](https://github.com/vaxity1829/vaelestia/releases/latest)
 ![Windows 11](https://img.shields.io/badge/Windows-11-cbbfe6?style=for-the-badge&labelColor=17171c)
@@ -20,11 +20,11 @@
 </picture>
 </a>
 
-[A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
+[What it adds](#more-than-caelestia) · [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour-2.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
+<img src="docs/images/tour-4.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
-<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour.</sub>
+<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
 
 </div>
 
@@ -32,8 +32,27 @@
 > **Caelestia Shell was created by [Soramane](https://github.com/soramanew) and the
 > [caelestia-dots](https://github.com/caelestia-dots/shell) contributors.** The design and the
 > shell itself are theirs. Vaelestia is a modified version by @Vaxity1829, under the same
-> GPL-3.0 licence. The upstream QML in `qml\` is unmodified; the Windows parts are in `src\`
-> and `shims\`.
+> GPL-3.0 licence. The upstream QML in `qml\` is unmodified; the Windows parts and everything
+> added are in `src\` and `shims\`.
+
+## More than Caelestia
+
+Vaelestia starts as Caelestia Shell and keeps going. Added on top of it:
+
+- **[Desktop widgets](#desktop-widgets):** clock, synced lyrics, what is playing, weather,
+  system load, a calendar, an audio visualiser, your own text and a picture, each with its
+  own settings, plus undo and editing several at once.
+- **Free transform and perspective grids:** lay widgets flat along a wall or floor of your
+  wallpaper.
+- **A desktop right-click menu** in the shell's own style.
+- **A mini taskbar** along the bottom edge, with icons that grow under the pointer and,
+  if you like, a launcher button.
+- **A step-by-step installer and updates:** install for yourself or for everyone, and the
+  shell looks for newer releases itself.
+- **Reset to default** on each page of Settings.
+
+It is not a superset: a few Linux-only parts of Caelestia, such as screen recording, game
+mode and the lock screen, are not here. The details are [further down](#the-details).
 
 ## A look around
 
@@ -43,20 +62,20 @@
 <td width="50%"><img src="docs/images/schemes.webp" alt="Colour schemes"><br><b>Colour schemes</b><br><sub><code>&gt;scheme</code>, or colours taken from your wallpaper.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/dashboard.webp" alt="Dashboard"><br><b>Dashboard</b><br><sub>Weather, calendar, resources and what is playing.</sub></td>
+<td><img src="docs/images/dashboard-2.webp" alt="Dashboard"><br><b>Dashboard</b><br><sub>Weather, calendar, resources and what is playing.</sub></td>
 <td><img src="docs/images/performance.webp" alt="Performance"><br><b>Performance</b><br><sub>Processor, graphics, memory, storage, network and battery.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/media.webp" alt="Media controls"><br><b>Media</b><br><sub>Controls for any player Windows knows about, with lyrics.</sub></td>
+<td><img src="docs/images/media-2.webp" alt="Media controls"><br><b>Media</b><br><sub>Controls for any player Windows knows about, with lyrics.</sub></td>
 <td><img src="docs/images/sidebar.webp" alt="Notifications and quick toggles"><br><b>Sidebar</b><br><sub>Windows notifications, Keep awake and quick toggles.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/settings.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
-<td><img src="docs/images/about.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
+<td><img src="docs/images/about-2.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/session.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
-<td><img src="docs/images/installer.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. Running a newer one updates it.</sub></td>
+<td><img src="docs/images/installer-2.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
 </tr>
 </table>
 
@@ -87,7 +106,8 @@ It asks who it is for:
 
 It then offers the switches below, plus Start menu and desktop shortcuts and
 "Start with Windows". Running a newer one updates the copy that is there and
-keeps your choices. Uninstall from Windows' list of installed apps: that also
+keeps your choices; an older one says **Downgrade** and warns you before it does
+anything. Uninstall from Windows' list of installed apps: that also
 turns off "Replace Explorer" and "Start with Windows", and keeps your settings
 unless you say otherwise. `vaelestia-shell.exe --setup --preview` shows the
 installer's pages without changing anything.
@@ -97,6 +117,49 @@ it somewhere it can stay and run `vaelestia-shell.exe`.
 
 **Updates:** the shell looks once an hour, and on Settings > Updates, for a newer
 `Vaelestia-Setup.exe` in this repository's releases.
+
+## Desktop widgets
+
+Right-click the desktop for the shell's own menu: add a widget, edit widgets,
+wallpaper, display settings and so on. There is a clock, synced lyrics, what is
+playing, weather, system load, a calendar, an audio visualiser, your own text and
+a picture.
+
+<p align="center">
+<img src="docs/images/widgets.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
+<img src="docs/images/widgets-grid.webp" alt="Edit mode, with a clock and a calendar lying on a floor grid, and the grid's settings" width="100%">
+</p>
+
+- In edit mode, drag a widget to move it, and drag a corner or turn the wheel
+  over it to resize it. Its settings (typeface, size, colours, background and
+  what suits that widget) open beside it.
+- **Lock to grid** keeps widgets on a 20, 40 or 80 pixel grid. With or without
+  it they catch level with each other and the middle of the screen; hold Shift
+  to place one anywhere.
+- **My widgets**, or **Turn widgets on or off** in the desktop's menu, switches
+  each one, or all of them, without losing its settings.
+- **Ctrl+Z** and **Ctrl+Y** undo and redo, up to 50 steps (also in the edit bar
+  and the desktop's menu), so a removed widget comes back.
+- Drag a box around several widgets, or Ctrl+click them, to move, resize, lock,
+  turn off or remove them together, put them in a grid or flatten them. **My
+  widgets** has ticks for picking them.
+- **Free transform** lets each corner go where you drag it, so a widget can lie
+  in perspective on the wallpaper. **Flat** undoes it. A widget shaped this way
+  is in Free transform again the next time you pick it.
+- **Perspective** makes grids you fit to a wall or floor of your wallpaper (as
+  many as you like, each with its own cells, colour, thickness and lines or
+  dots). Widgets dragged over one lie flat on it and slide along it, corners
+  catch on its lines, and it can stay on the desktop. Widgets on a grid move and
+  reshape with it (a switch on each grid) and can be turned where they lie; drag
+  one off and it is flat again.
+- **Grid from this shape** makes a grid out of a widget you have already shaped,
+  and **Put my widgets in a perspective**, in the desktop's menu, wraps one round
+  all of them without moving them.
+- The settings panel is dragged by its title, sized by its edges and folded
+  away; the bar can be dragged too. A double click puts either back.
+- Desktop icons keep Windows' own right-click menu, and Shift + right-click or
+  **More options** gives Windows' menu for the desktop. The switch is in the
+  tray menu and in Settings > Windows.
 
 ## Keys
 
@@ -151,6 +214,7 @@ arrow there opens the tray icons as a menu) has Quit, Restart and these switches
 | Hide the Windows taskbar | on | Comes back when the shell quits or crashes. |
 | Keep windows from minimising | off | Removes minimise buttons and undoes any minimising. Borderless fullscreen games are left alone. |
 | Replace Explorer's taskbar and menus | off | See "Replacing Explorer". |
+| Shell menu on the desktop's right click | on | See "Desktop widgets". The menu also has "Edit desktop widgets". |
 
 While a window running as administrator has focus, the Windows key still opens
 Start.
@@ -214,7 +278,8 @@ taskbar up for a moment. On a workspace with no windows, the same edge opens the
 launcher instead.
 
 Settings > Mini taskbar sets whether icons magnify under the pointer, whether it
-stays visible, and its sizes.
+stays visible, and its sizes. **Launcher button** (off to begin with) puts
+Vaelestia's icon, on a round backdrop, first in the row; it opens the launcher.
 
 </details>
 

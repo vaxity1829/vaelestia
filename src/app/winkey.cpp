@@ -11,6 +11,7 @@
 #include <atomic>
 #include <thread>
 
+#include "desktop.hpp"
 #include "media.hpp"
 #include "minimize.hpp"
 #include "quickshell/explorer.hpp"
@@ -365,6 +366,11 @@ LRESULT CALLBACK mouseHook(int code, WPARAM message, LPARAM parameter) {
     if (code != HC_ACTION)
         return CallNextHookEx(nullptr, code, message, parameter);
     const POINT point = event->pt;
+
+    // A right click on the desktop, for the shell's menu (desktop.cpp). With
+    // Win held it resizes windows instead.
+    if (!winHeld() && desktopMouse(message, *event))
+        return 1;
 
     switch (message) {
     case WM_MOUSEMOVE:

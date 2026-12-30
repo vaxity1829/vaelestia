@@ -66,9 +66,13 @@ DWORD WINAPI watch(void*) {
         if (!changed)
             changed = OpenEventW(SYNCHRONIZE, FALSE, kChanged);
         if (!state) {
+            // The handle is kept, never closed: without one the name goes when
+            // the shell quits, the next shell makes a new section, and the old
+            // one, left saying "Windows' own", would be read for ever.
             if (const HANDLE section = OpenFileMappingW(FILE_MAP_READ, FALSE, kState)) {
                 state = static_cast<const State*>(MapViewOfFile(section, FILE_MAP_READ, 0, 0, sizeof(State)));
-                CloseHandle(section);
+                if (!state)
+                    CloseHandle(section);
             }
         }
         bool shell = false;

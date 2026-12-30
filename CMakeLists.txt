@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(caelestia-windows VERSION 0.1.1 LANGUAGES CXX)
+project(caelestia-windows VERSION 1.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -691,6 +691,8 @@ qt_add_executable(caelestia-shell
     src/app/windowsstate.cpp
     src/app/desktopui.hpp
     src/app/desktopui.cpp
+    src/app/desktop.hpp
+    src/app/desktop.cpp
     src/app/backdropblur.hpp
     src/app/backdropblur.cpp
     src/app/windowsquiet.hpp
