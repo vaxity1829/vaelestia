@@ -22,7 +22,7 @@
 
 [What it adds](#more-than-caelestia) · [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour-5.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
+<img src="docs/images/tour-6.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
 <sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
 
@@ -71,11 +71,11 @@ mode and the lock screen, are not here. The details are [further down](#the-deta
 </tr>
 <tr>
 <td><img src="docs/images/settings.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
-<td><img src="docs/images/about-2.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
+<td><img src="docs/images/about-3.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/session.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
-<td><img src="docs/images/installer-2.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
+<td><img src="docs/images/installer-3.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
 </tr>
 </table>
 
@@ -127,13 +127,9 @@ a picture.
 
 <p align="center">
 <img src="docs/images/widgets-3.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
-<img src="docs/images/widgets-stretch-1.webp" alt="Arranging widgets: smart guides snapping one in line with the same gap, sides dragged to widen a calendar, crop a cover, show more lyrics and restack the system rings, and a perspective grid and the widget on it snapping into place" width="100%">
+<img src="docs/images/widgets-stretch-2.webp" alt="Arranging widgets: smart guides snapping one in line with the same gap, sides dragged to widen a calendar, crop a cover, show more lyrics and restack the system rings, and a perspective grid and the widget on it snapping into place" width="100%">
 <img src="docs/images/widgets-grid-3.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
 </p>
-
-Smart guides, align and space evenly, side handles and grid snapping are newer
-than the 1.2.1 download: they are in the source now and come to the installer
-with the next release.
 
 - In edit mode, drag a widget to move it, and drag a corner or turn the wheel
   over it to resize it. Its settings (typeface, size, colours, background and

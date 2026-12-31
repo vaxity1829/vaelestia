@@ -18,9 +18,35 @@ WidgetBase {
     readonly property bool rings: cfg.style !== "bars"
     readonly property var shown: ["cpu", "memory", "gpu", "disk"].filter(k => cfg[k] && (k !== "gpu" || Gpu.type !== GpuType.None))
 
-    function value(key: string): real {
+    function reading(key: string): real {
         const v = key === "cpu" ? Cpu.percentage : key === "memory" ? Memory.percentage : key === "gpu" ? Gpu.percentage : Storage.percentage;
         return v >= 0 ? Math.min(1, v) : 0;
+    }
+
+    // What is drawn: eased towards the readings on the widgets' beat. They
+    // change every second, and springs would redraw the screen for most of it.
+    property var drawn: ({})
+
+    function value(key: string): real {
+        return drawn[key] ?? 0;
+    }
+
+    Connections {
+        function onBeat(): void {
+            const next = {};
+            let moved = false;
+            for (const key of root.shown) {
+                const from = root.value(key);
+                const to = root.reading(key);
+                next[key] = Math.abs(to - from) < 0.005 ? to : from + (to - from) * 0.3;
+                moved = moved || next[key] !== from;
+            }
+            if (moved)
+                root.drawn = next;
+        }
+
+        target: WidgetStore
+        enabled: root.live
     }
 
     function icon(key: string): string {
@@ -191,12 +217,6 @@ WidgetBase {
                         strokeWidth: root.ringFit.size * 6 / 62
                         value: root.value(ring.modelData)
 
-                        Behavior on value {
-                            Anim {
-                                type: Anim.DefaultSpatial
-                            }
-                        }
-
                         fgColour: root.accent
                         bgColour: Qt.alpha(root.ink, 0.16)
 
@@ -264,12 +284,6 @@ WidgetBase {
                             height: parent.height
                             radius: height / 2
                             color: root.accent
-
-                            Behavior on width {
-                                Anim {
-                                    type: Anim.DefaultSpatial
-                                }
-                            }
                         }
                     }
                 }

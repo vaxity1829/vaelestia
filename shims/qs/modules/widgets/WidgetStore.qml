@@ -107,6 +107,19 @@ Singleton {
     property var entries: ({})
     readonly property ListModel model: ListModel {}
 
+    // Whatever keeps moving on the desktop moves on this one beat, thirty times
+    // a second. A window is drawn whole when anything in it changes, and at the
+    // screen's rate while something animates: with animations and timers of
+    // their own the widgets had the whole screen redrawn 135 times a second.
+    signal beat
+
+    Timer {
+        interval: 33
+        repeat: true
+        running: root.model.count > 0
+        onTriggered: root.beat()
+    }
+
     // In the order they were made, which raising and lowering leaves alone.
     readonly property var ids: {
         revision;

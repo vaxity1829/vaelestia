@@ -126,12 +126,18 @@ WidgetBase {
         target: Players.active
     }
 
-    Timer {
-        running: root.live && root.present && (Players.active?.isPlaying ?? false)
-        interval: root.cfg.sweep ? 33 : 100
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root.sync()
+    // On the widgets' beat: a timer of its own would double the redraws.
+    readonly property bool following: live && present && (Players.active?.isPlaying ?? false)
+
+    onFollowingChanged: sync()
+
+    Connections {
+        function onBeat(): void {
+            root.sync();
+        }
+
+        target: WidgetStore
+        enabled: root.following
     }
 
     Timer {

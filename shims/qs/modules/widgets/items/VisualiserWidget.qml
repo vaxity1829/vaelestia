@@ -20,6 +20,19 @@ WidgetBase {
     implicitWidth: roomW > 0 ? Math.max(leastW, roomW) : cfg.width * s
     implicitHeight: roomH > 0 ? Math.max(leastH, roomH) : cfg.height * s
 
+    // The sound as it was on the last beat, not at every change: the bars fall
+    // smoothly already, and an animation each would draw at the screen's rate.
+    property var values: []
+
+    Connections {
+        function onBeat(): void {
+            root.values = Audio.cava.values;
+        }
+
+        target: WidgetStore
+        enabled: root.live
+    }
+
     Loader {
         id: listening
 
@@ -40,7 +53,7 @@ WidgetBase {
 
             required property int index
             readonly property real level: {
-                const values = Audio.cava.values;
+                const values = root.values;
                 if (!values?.length)
                     return 0;
                 const at = Math.floor(index * values.length / root.count);
@@ -55,12 +68,6 @@ WidgetBase {
             height: Math.max(Math.min(width, 4 * root.s), root.height * shown)
             radius: width / 2
             color: root.accent
-
-            Behavior on height {
-                NumberAnimation {
-                    duration: 70
-                }
-            }
         }
     }
 }
