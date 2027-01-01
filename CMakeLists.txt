@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
-project(caelestia-windows VERSION 1.4.6 LANGUAGES CXX)
+project(caelestia-windows VERSION 1.4.6.1 LANGUAGES CXX)
+
+# Windows wants exactly four numbers; the fourth is a hotfix's.
+set(VERSION_FOUR "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}.0")
+if(PROJECT_VERSION_TWEAK)
+    set(VERSION_FOUR "${PROJECT_VERSION}")
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -148,7 +154,9 @@ function(caelestia_qml_dir target uri dir overlay)
 
     set(singletons)
     foreach(file IN LISTS qml_files)
-        file(STRINGS "${file}" pragma REGEX "^pragma Singleton" LIMIT_INPUT 256)
+        # The whole file: a header comment of any length may come first, and a
+        # singleton missed here answers nothing to anyone who asks it.
+        file(STRINGS "${file}" pragma REGEX "^pragma Singleton")
         if(pragma)
             list(APPEND singletons "${file}")
         endif()
@@ -846,7 +854,7 @@ function(vaelestia_version target description)
         set(VERSION_NAME Vaelestia-Setup)
         set(VERSION_FILE Vaelestia-Setup.exe)
     endif()
-    string(REPLACE "." "," VERSION_COMMAS "${PROJECT_VERSION},0")
+    string(REPLACE "." "," VERSION_COMMAS "${VERSION_FOUR}")
     configure_file(cmake/version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/version/${target}.rc" @ONLY)
     target_sources(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/version/${target}.rc")
 endfunction()
