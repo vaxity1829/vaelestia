@@ -22,7 +22,7 @@
 
 [What it adds](#more-than-caelestia) · [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour-11.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
+<img src="docs/images/tour-12.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
 <sub>Recorded with made-up apps, networks and notifications. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
 
@@ -84,11 +84,11 @@ Pexels, and "odin" by Ryan Gorley and Brendon Porter
 </tr>
 <tr>
 <td><img src="docs/images/settings-2.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
-<td><img src="docs/images/about-8.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
+<td><img src="docs/images/about-9.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/session-2.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
-<td><img src="docs/images/installer-8.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
+<td><img src="docs/images/installer-9.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
 </tr>
 </table>
 
@@ -142,7 +142,7 @@ folds into a corner while you try.
 Open it again with `>guide` in the launcher, from the desktop's right-click menu,
 the tray icon or Settings > About.
 
-<img src="docs/images/guide-1.webp" alt="The first screen of the guide: its steps listed down the left, beside a welcome and the Start button" width="100%">
+<img src="docs/images/guide-2.webp" alt="The first screen of the guide: its steps listed down the left, beside a welcome and the Start button" width="100%">
 
 <sub>Made-up apps and figures. The song's lyric lines are stand-ins.</sub>
 
