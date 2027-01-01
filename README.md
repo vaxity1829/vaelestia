@@ -22,9 +22,9 @@
 
 [What it adds](#more-than-caelestia) · [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour-9.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
+<img src="docs/images/tour-10.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
-<sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
+<sub>Recorded with made-up apps, networks and notifications. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
 
 </div>
 
@@ -70,29 +70,29 @@ Pexels, and "odin" by Ryan Gorley and Brendon Porter
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/launcher.webp" alt="Launcher"><br><b>Launcher</b><br><sub>Tap the Windows key and type.</sub></td>
-<td width="50%"><img src="docs/images/schemes.webp" alt="Colour schemes"><br><b>Colour schemes</b><br><sub><code>&gt;scheme</code>, or colours taken from your wallpaper.</sub></td>
+<td width="50%"><img src="docs/images/launcher-2.webp" alt="Launcher"><br><b>Launcher</b><br><sub>Tap the Windows key and type.</sub></td>
+<td width="50%"><img src="docs/images/schemes-2.webp" alt="Colour schemes"><br><b>Colour schemes</b><br><sub><code>&gt;scheme</code>, or colours taken from your wallpaper.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/dashboard-2.webp" alt="Dashboard"><br><b>Dashboard</b><br><sub>Weather, calendar, resources and what is playing.</sub></td>
-<td><img src="docs/images/performance.webp" alt="Performance"><br><b>Performance</b><br><sub>Processor, graphics, memory, storage, network and battery.</sub></td>
+<td><img src="docs/images/dashboard-3.webp" alt="Dashboard"><br><b>Dashboard</b><br><sub>Weather, calendar, resources and what is playing.</sub></td>
+<td><img src="docs/images/performance-2.webp" alt="Performance"><br><b>Performance</b><br><sub>Processor, graphics, memory, storage, network and battery.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/media-2.webp" alt="Media controls"><br><b>Media</b><br><sub>Controls for any player Windows knows about, with lyrics.</sub></td>
-<td><img src="docs/images/sidebar.webp" alt="Notifications and quick toggles"><br><b>Sidebar</b><br><sub>Windows notifications, Keep awake and quick toggles.</sub></td>
+<td><img src="docs/images/media-3.webp" alt="Media controls"><br><b>Media</b><br><sub>Controls for any player Windows knows about, with lyrics.</sub></td>
+<td><img src="docs/images/sidebar-2.webp" alt="Notifications and quick toggles"><br><b>Sidebar</b><br><sub>Windows notifications, Keep awake and quick toggles.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/settings.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
-<td><img src="docs/images/about-6.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
+<td><img src="docs/images/settings-2.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
+<td><img src="docs/images/about-7.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/session.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
-<td><img src="docs/images/installer-6.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
+<td><img src="docs/images/session-2.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
+<td><img src="docs/images/installer-7.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
 </tr>
 </table>
 
 <div align="center">
-<img src="docs/images/taskbar-close.webp" alt="Mini taskbar icons growing under the pointer" width="464"><br>
+<img src="docs/images/taskbar-close-2.webp" alt="Mini taskbar icons growing under the pointer" width="464"><br>
 <sub><b>Mini taskbar</b>: push the pointer to the bottom edge.</sub>
 </div>
 
@@ -138,9 +138,9 @@ playing, weather, system load, a calendar, an audio visualiser, your own text an
 a picture.
 
 <p align="center">
-<img src="docs/images/widgets-3.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
-<img src="docs/images/widgets-stretch-2.webp" alt="Arranging widgets: smart guides snapping one in line with the same gap, sides dragged to widen a calendar, crop a cover, show more lyrics and restack the system rings, and a perspective grid and the widget on it snapping into place" width="100%">
-<img src="docs/images/widgets-grid-3.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
+<img src="docs/images/widgets-4.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
+<img src="docs/images/widgets-stretch-3.webp" alt="Arranging widgets: smart guides snapping one in line with the same gap, sides dragged to widen a calendar, crop a cover, show more lyrics and restack the system rings, and a perspective grid and the widget on it snapping into place" width="100%">
+<img src="docs/images/widgets-grid-4.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
 </p>
 
 - In edit mode, drag a widget to move it, and drag a corner or turn the wheel
