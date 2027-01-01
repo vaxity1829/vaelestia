@@ -42,6 +42,10 @@ public:
     [[nodiscard]] Q_INVOKABLE QVariantMap textRows(
         const QString& text, const QFont& font, qreal width, int align, qreal scale, bool pictures) const;
 
+    // While `main` is the shell's own wallpaper folder, the others looked in
+    // with it (wm/wallpaperfolders.hpp); none for a folder that was chosen.
+    [[nodiscard]] Q_INVOKABLE QStringList alsoWallpapers(const QString& main) const;
+
     // Lets go of what editing the widgets or a panel left behind: pictures and
     // caches Qt holds in case they are wanted again, and then every page not in
     // use, which Windows keeps at hand for whoever asks first.

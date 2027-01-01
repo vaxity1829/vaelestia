@@ -31,8 +31,8 @@ PageBase {
             first: true
             text: Tr.tr("Tile windows like Hyprland")
             subtext: Tr.tr("Windows share the screen and the focus follows the pointer. Win+Alt+Space floats one")
-            checked: root.options.tiling ?? false
-            onToggled: WinShell.set("tiling", checked)
+            checked: root.options.hyprlandTiling ?? false
+            onToggled: WinShell.set("hyprlandTiling", checked)
         }
 
         ToggleRow {

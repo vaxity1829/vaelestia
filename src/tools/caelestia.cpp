@@ -3,6 +3,7 @@
 
 #include "common.hpp"
 #include "palette.hpp"
+#include "../wm/wallpaperfolders.hpp"
 
 #include <wincodec.h>
 
@@ -392,22 +393,58 @@ int setWallpaper(const fs::path& picture, bool smart) {
     return save(choice, &seen);
 }
 
+// The folder chosen in shell.json (paths.wallpaperDir), or nothing.
+std::wstring chosenFolder() {
+    const std::string config = read(configFile());
+    size_t at = config.find("\"wallpaperDir\"");
+    if (at == std::string::npos)
+        return {};
+    at = config.find('"', config.find(':', at));
+    if (at == std::string::npos)
+        return {};
+    std::string value;
+    for (++at; at < config.size() && config[at] != '"'; ++at) {
+        if (config[at] == '\\' && at + 1 < config.size())
+            ++at; // \\ and \/ : all that a Windows path is written with
+        value += config[at];
+    }
+    std::wstring folder = wide(value);
+    if (folder.starts_with(L"~"))
+        folder.replace(0, 1, home().wstring());
+    return folder;
+}
+
+// Where to pick from: the folders the shell lists.
+std::vector<fs::path> wallpaperFolders() {
+    const std::wstring forced = environment(L"CAELESTIA_WALLPAPERS_DIR");
+    if (!forced.empty())
+        return { forced };
+    std::vector<fs::path> folders = wallpapers::defaultFolders();
+    const std::wstring chosen = chosenFolder();
+    if (!chosen.empty()
+        && (folders.empty()
+            || _wcsicmp(fs::path(chosen).lexically_normal().c_str(), folders.front().c_str()) != 0))
+        return { chosen };
+    return folders;
+}
+
 int randomWallpaper(bool smart) {
-    const std::wstring configured = environment(L"CAELESTIA_WALLPAPERS_DIR");
-    const fs::path directory = configured.empty() ? home() / L"Pictures" / L"Wallpapers" : fs::path(configured);
+    const std::vector<fs::path> folders = wallpaperFolders();
 
     std::vector<fs::path> pictures;
-    std::error_code error;
-    for (fs::recursive_directory_iterator it(directory, fs::directory_options::skip_permission_denied, error), end;
-         !error && it != end; it.increment(error)) {
-        std::wstring suffix = it->path().extension().wstring();
-        std::transform(suffix.begin(), suffix.end(), suffix.begin(), [](wchar_t c) { return std::towlower(c); });
-        if (suffix == L".jpg" || suffix == L".jpeg" || suffix == L".png" || suffix == L".webp" || suffix == L".gif"
-            || suffix == L".bmp" || suffix == L".mp4" || suffix == L".webm")
-            pictures.push_back(it->path());
+    for (const fs::path& directory : folders) {
+        std::error_code error;
+        for (fs::recursive_directory_iterator it(directory, fs::directory_options::skip_permission_denied, error), end;
+             !error && it != end; it.increment(error)) {
+            std::wstring suffix = it->path().extension().wstring();
+            std::transform(suffix.begin(), suffix.end(), suffix.begin(), [](wchar_t c) { return std::towlower(c); });
+            if (suffix == L".jpg" || suffix == L".jpeg" || suffix == L".png" || suffix == L".webp" || suffix == L".gif"
+                || suffix == L".bmp" || suffix == L".mp4" || suffix == L".webm")
+                pictures.push_back(it->path());
+        }
     }
     if (pictures.empty())
-        return fail("no pictures in " + utf8(directory.wstring()));
+        return fail("no pictures in " + utf8(folders.empty() ? std::wstring() : folders.front().wstring()));
     std::mt19937 random(std::random_device{}());
     return setWallpaper(pictures[std::uniform_int_distribution<size_t>(0, pictures.size() - 1)(random)], smart);
 }

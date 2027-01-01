@@ -13,11 +13,12 @@ namespace caelestia::shell::models {
 using Qt::StringLiterals::operator""_s;
 using Qt::StringLiterals::operator""_ba;
 
-FileSystemEntry::FileSystemEntry(const QString& path, QString relativePath, QObject* parent)
+FileSystemEntry::FileSystemEntry(const QString& path, QString relativePath, QObject* parent, QString shownIn)
     : QObject(parent)
     , m_fileInfo(path)
     , m_path(path)
     , m_relativePath(std::move(relativePath))
+    , m_shownIn(std::move(shownIn))
     , m_isImageInitialised(false)
     , m_mimeTypeInitialised(false) {}
 
@@ -38,7 +39,7 @@ QString FileSystemEntry::baseName() const {
 };
 
 QString FileSystemEntry::parentDir() const {
-    return m_fileInfo.absolutePath();
+    return m_shownIn.isEmpty() ? m_fileInfo.absolutePath() : m_shownIn;
 };
 
 QString FileSystemEntry::suffix() const {
@@ -91,8 +92,7 @@ FileSystemModel::FileSystemModel(QObject* parent)
     , m_watchChanges(true)
     , m_showHidden(false)
     , m_filter(Filter::NoFilter) {
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &FileSystemModel::watchDirIfRecursive);
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &FileSystemModel::updateEntriesForDir);
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &FileSystemModel::onDirectoryChanged);
 }
 
 int FileSystemModel::rowCount(const QModelIndex& parent) const {
@@ -122,6 +122,10 @@ void FileSystemModel::setPath(const QString& path) {
         return;
     }
 
+    // What came from another folder names its place under the old one.
+    if (!m_alsoIn.isEmpty())
+        dropEntries();
+
     m_path = path;
     emit pathChanged();
 
@@ -132,6 +136,51 @@ void FileSystemModel::setPath(const QString& path) {
     }
 
     update();
+}
+
+QStringList FileSystemModel::alsoIn() const {
+    return m_alsoIn;
+}
+
+void FileSystemModel::setAlsoIn(const QStringList& folders) {
+    QStringList cleaned;
+    for (const auto& folder : folders)
+        cleaned << QDir::cleanPath(QDir::fromNativeSeparators(folder));
+    if (m_alsoIn == cleaned) {
+        return;
+    }
+
+    dropEntries();
+    m_alsoIn = cleaned;
+    emit alsoInChanged();
+
+    update();
+}
+
+QString FileSystemModel::otherRootOf(const QString& path) const {
+    for (const auto& root : m_alsoIn) {
+        if (path.startsWith(root.endsWith(u'/') ? root : root + u'/', Qt::CaseInsensitive))
+            return root;
+    }
+    return {};
+}
+
+void FileSystemModel::dropEntries() {
+    for (auto& future : m_futures) {
+        future.cancel();
+    }
+    m_futures.clear();
+
+    if (m_entries.isEmpty()) {
+        return;
+    }
+
+    beginResetModel();
+    for (auto* entry : std::as_const(m_entries))
+        entry->deleteLater();
+    m_entries.clear();
+    endResetModel();
+    emit entriesChanged();
 }
 
 bool FileSystemModel::recursive() const {
@@ -264,12 +313,63 @@ void FileSystemModel::updateWatcher() {
         m_watcher.removePaths(m_watcher.directories());
     }
 
+    m_awaited.clear();
+
     if (!m_watchChanges || m_path.isEmpty()) {
         return;
     }
 
-    m_watcher.addPath(m_path);
-    watchDirIfRecursive(m_path);
+    watchRoot(m_path);
+    for (const auto& folder : std::as_const(m_alsoIn))
+        watchRoot(folder);
+}
+
+// Watches a listed folder or, while there is none, the nearest folder above it,
+// to see it being made.
+void FileSystemModel::watchRoot(const QString& root) {
+    const auto nearest = [&root] {
+        QString folder = root;
+        while (!QFileInfo(folder).isDir() && QFileInfo(folder).absolutePath() != folder)
+            folder = QFileInfo(folder).absolutePath();
+        return folder;
+    };
+
+    // Looked for again after watching: one more level may have appeared between.
+    QString folder;
+    do {
+        folder = nearest();
+        m_watcher.addPath(folder);
+    } while (folder != nearest());
+
+    if (folder != root) {
+        if (!m_awaited.contains(root))
+            m_awaited << root;
+        return;
+    }
+    m_awaited.removeOne(root);
+    watchDirIfRecursive(root);
+}
+
+void FileSystemModel::onDirectoryChanged(const QString& dir) {
+    const QStringList awaited = m_awaited;
+    for (const auto& root : awaited) {
+        watchRoot(root); // moves down as the folders above it are made
+        if (!m_awaited.contains(root))
+            updateEntriesForDir(root);
+    }
+
+    // A folder above a listed one is only watched for the above.
+    const QStringList roots = QStringList{ m_path } + m_alsoIn;
+    const bool listed = std::ranges::any_of(roots, [&dir](const QString& root) {
+        return dir == root || dir.startsWith(root.endsWith(u'/') ? root : root + u'/');
+    });
+    if (!listed)
+        return;
+
+    if (roots.contains(dir) && !QFileInfo(dir).isDir())
+        watchRoot(dir); // it has gone: wait for it to come back
+    watchDirIfRecursive(dir);
+    updateEntriesForDir(dir);
 }
 
 void FileSystemModel::updateEntries() {
@@ -291,6 +391,8 @@ void FileSystemModel::updateEntries() {
     m_futures.clear();
 
     updateEntriesForDir(m_path);
+    for (const auto& folder : std::as_const(m_alsoIn))
+        updateEntriesForDir(folder);
 }
 
 void FileSystemModel::updateEntriesForDir(const QString& dir) {
@@ -303,7 +405,8 @@ void FileSystemModel::updateEntriesForDir(const QString& dir) {
     const QString prefix = dir.endsWith(u'/') ? dir : dir + u'/';
     QSet<QString> oldPaths;
     for (const auto& entry : std::as_const(m_entries)) {
-        if (isRoot || entry->path().startsWith(prefix))
+        // The main folder's scan answers for its own files, not the others'.
+        if (isRoot ? otherRootOf(entry->path()).isEmpty() : entry->path().startsWith(prefix))
             oldPaths << entry->path();
     }
 
@@ -458,8 +561,16 @@ void FileSystemModel::applyChanges(const QSet<QString>& removedPaths, const QSet
         existing << entry->path();
     QList<FileSystemEntry*> newEntries;
     for (const auto& path : addedPaths) {
-        if (!existing.contains(path))
+        if (existing.contains(path))
+            continue;
+        const QString other = otherRootOf(path);
+        if (other.isEmpty()) {
             newEntries << new FileSystemEntry(path, m_dir.relativeFilePath(path), this);
+        } else {
+            const QString relative = QDir(other).relativeFilePath(path);
+            newEntries << new FileSystemEntry(
+                path, relative, this, QFileInfo(m_dir.filePath(relative)).absolutePath());
+        }
     }
     std::ranges::sort(newEntries, [this](const FileSystemEntry* a, const FileSystemEntry* b) {
         return compareEntries(a, b);

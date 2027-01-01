@@ -8,6 +8,7 @@
 #include "desktop.hpp"
 
 #include <qcoreapplication.h>
+#include <qdir.h>
 #include <qglyphrun.h>
 #include <qguiapplication.h>
 #include <qimage.h>
@@ -32,6 +33,7 @@
 #include <thread>
 
 #include "wm/open.hpp"
+#include "wm/wallpaperfolders.hpp"
 #include "wm/wm.hpp"
 
 namespace app {
@@ -297,6 +299,17 @@ void Desktop::showWindowsMenu() {
 
 void Desktop::open(const QString& target, const QString& arguments) {
     wm::open(target.toStdWString(), arguments.toStdWString(), qEnvironmentVariable("USERPROFILE").toStdWString());
+}
+
+QStringList Desktop::alsoWallpapers(const QString& main) const {
+    const std::vector<std::filesystem::path> folders = wallpapers::defaultFolders();
+    QStringList also;
+    for (const auto& folder : folders)
+        also << QDir::fromNativeSeparators(QString::fromStdWString(folder.wstring()));
+    if (also.isEmpty() || QDir::cleanPath(QDir::fromNativeSeparators(main)).compare(also.first(), Qt::CaseInsensitive) != 0)
+        return {};
+    also.removeFirst();
+    return also;
 }
 
 void Desktop::giveBackMemory() {

@@ -30,7 +30,9 @@ class FileSystemEntry : public QObject {
     Q_PROPERTY(QString mimeType READ mimeType CONSTANT)
 
 public:
-    explicit FileSystemEntry(const QString& path, QString relativePath, QObject* parent = nullptr);
+    // `shownIn`, when given, is reported as parentDir instead of the file's own.
+    explicit FileSystemEntry(
+        const QString& path, QString relativePath, QObject* parent = nullptr, QString shownIn = {});
 
     [[nodiscard]] QString path() const;
     [[nodiscard]] QString relativePath() const;
@@ -53,6 +55,7 @@ private:
 
     const QString m_path;
     QString m_relativePath;
+    const QString m_shownIn;
 
     mutable bool m_isImage;
     mutable bool m_isImageInitialised;
@@ -66,6 +69,9 @@ class FileSystemModel : public QAbstractListModel {
     QML_NAMED_ELEMENT(FileSystemModel)
 
     Q_PROPERTY(QString path READ path WRITE setPath NOTIFY pathChanged)
+    // Folders whose contents are listed as though they were in `path`: their
+    // entries' relativePath and parentDir read as if they lay under it.
+    Q_PROPERTY(QStringList alsoIn READ alsoIn WRITE setAlsoIn NOTIFY alsoInChanged)
     Q_PROPERTY(bool recursive READ recursive WRITE setRecursive NOTIFY recursiveChanged)
     Q_PROPERTY(bool watchChanges READ watchChanges WRITE setWatchChanges NOTIFY watchChangesChanged)
     Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY showHiddenChanged)
@@ -96,6 +102,9 @@ public:
     [[nodiscard]] QString path() const;
     void setPath(const QString& path);
 
+    [[nodiscard]] QStringList alsoIn() const;
+    void setAlsoIn(const QStringList& folders);
+
     [[nodiscard]] bool recursive() const;
     void setRecursive(bool recursive);
 
@@ -118,6 +127,7 @@ public:
 
 signals:
     void pathChanged();
+    void alsoInChanged();
     void recursiveChanged();
     void watchChangesChanged();
     void showHiddenChanged();
@@ -145,6 +155,8 @@ private:
     QHash<QString, QFuture<PathDiff>> m_futures;
 
     QString m_path;
+    QStringList m_alsoIn;
+    QStringList m_awaited; // of `path` and alsoIn, those not there yet
     bool m_recursive;
     bool m_watchChanges;
     bool m_showHidden;
@@ -155,6 +167,10 @@ private:
     void watchDirIfRecursive(const QString& path);
     void update();
     void updateWatcher();
+    void watchRoot(const QString& root);
+    void onDirectoryChanged(const QString& dir);
+    [[nodiscard]] QString otherRootOf(const QString& path) const;
+    void dropEntries();
     void updateEntries();
     void updateEntriesForDir(const QString& dir);
     [[nodiscard]] static ScanFilters filtersFor(Filters filter, const QStringList& nameFilters, bool showHidden);

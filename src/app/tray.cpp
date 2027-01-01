@@ -56,7 +56,8 @@ constexpr auto kTaskbarKey = u"hideTaskbar";
 constexpr auto kMinimizeKey = u"keepFromMinimising";
 constexpr auto kBindsKey = u"windowShortcuts";
 constexpr auto kCornersKey = u"roundCorners";
-constexpr auto kTilingKey = u"tiling";
+// Not "tiling": 0.2.0's first attempt, removed again, left an "off" saved under that.
+constexpr auto kTilingKey = u"hyprlandTiling";
 constexpr auto kDesktopMenuKey = u"desktopMenu";
 
 // The mini taskbar (shims/qs/modules/drawers/Dock.qml): its switches, with

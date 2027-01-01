@@ -16,6 +16,7 @@ Qt 6.9 cannot run as written lives here.
 | `qs\components\controls\Menu.qml` | A closed menu still caught clicks, covering options of other drop-downs. |
 | `qs\components\effects\Elevation.qml` | Qt 6.9's `RectangularShadow` has no per-corner radius; corner radii are ignored. |
 | `qs\daemons\IdleInhibit.qml` | Keep awake follows Windows' power settings: on when Windows is set never to sleep. |
+| `qs\services\Wallpapers.qml` | With no folder chosen, lists both Pictures folders: the one in the user's folder and OneDrive's. |
 | `qs\modules\bar\popouts\kblayout\KbLayoutModel.qml` | Windows' input layouts instead of XKB's. |
 | `qs\modules\drawers\ContentWindow.qml` | Also brings the volume and brightness pop-up over fullscreen apps. |
 | `qs\modules\widgets\` | Desktop widgets and the desktop's right click menu (Windows only). `src\main.cpp` loads it beside the shell; the click comes from `src\app\desktop.cpp`; the widgets are kept in `~\.config\caelestia\widgets.json`. |
