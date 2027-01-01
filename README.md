@@ -56,14 +56,14 @@ mode and the lock screen, are not here. The details are [further down](#the-deta
 
 ## Widgets and wallpapers
 
-<img src="docs/images/wallpapers-1.webp" alt="Widgets laid along both sides of the screen with the dashboard open, while the wallpaper picker steps through twelve wallpapers and the colours follow each one" width="100%">
+<img src="docs/images/wallpapers-2.webp" alt="Widgets laid along both sides of the screen with the dashboard open, while the wallpaper picker steps through twelve wallpapers and the colours follow each one" width="100%">
 
 Type `>wallpaper` in the launcher and move through your pictures. The desktop previews each
 one, and with dynamic colours the whole shell follows.
 
-<sub>A hand-made widget layout, recorded with made-up data (the player and its lyrics are
-stand-ins). Wallpapers from the elementary OS set: photographs by their named authors on
-Unsplash and Pexels, and "odin" by Ryan Gorley and Brendon Porter
+<sub>A hand-made widget layout with nothing playing; apps, weather and system figures are made up.
+Wallpapers from the elementary OS set: photographs by their named authors on Unsplash and
+Pexels, and "odin" by Ryan Gorley and Brendon Porter
 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</sub>
 
 ## A look around

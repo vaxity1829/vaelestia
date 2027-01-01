@@ -39,7 +39,9 @@ Searcher {
 
     function setWallpaper(path: string): void {
         actualCurrent = path;
-        Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
+        // "--own": the shell's wallpaper is what shows from now on (below), so
+        // the colours are to be this picture's at once.
+        Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg, "--own"]);
         showChosen();
     }
 

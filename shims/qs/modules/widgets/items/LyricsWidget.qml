@@ -430,6 +430,6 @@ WidgetBase {
         horizontalAlignment: root.across
         verticalAlignment: Text.AlignVCenter
         opacity: 0.5
-        text: !Players.active ? "♪ Lyrics of what's playing show here" : Lyrics.loading ? "♪ Looking for lyrics…" : "♪ No lyrics for this one"
+        text: !Players.active ? "Nothing playing" : Lyrics.loading ? "♪ Looking for lyrics…" : "♪ No lyrics for this one"
     }
 }

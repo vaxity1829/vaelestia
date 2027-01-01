@@ -378,19 +378,26 @@ int setScheme(const std::vector<std::wstring>& arguments) {
     return save(choice);
 }
 
-int setWallpaper(const fs::path& picture, bool smart) {
+// The colours are saved before the path: the shell shows its preview colours
+// until it sees the new path, so the other way round the old ones flash up.
+// `takingOver`: the shell is about to show this picture in place of Windows'.
+int setWallpaper(const fs::path& picture, bool smart, bool takingOver = false) {
     std::error_code error;
     if (!fs::is_regular_file(picture, error))
         return fail("no such file: " + utf8(picture.wstring()));
+    int status = 0;
+    Choice choice = current();
+    if (choice.name == "dynamic" && (takingOver || !showsWindowsWallpaper())) {
+        const Picture seen = analyse(picture);
+        if (smart && seen.ok)
+            choice.mode = seen.tone > 70 ? "light" : "dark";
+        status = save(choice, &seen);
+        // Time for the shell to hear of the colours before the path changes.
+        Sleep(50);
+    }
     if (!write(wallpaperFile(), utf8(picture.generic_wstring())))
         return fail("could not save the wallpaper choice");
-    Choice choice = current();
-    if (choice.name != "dynamic" || showsWindowsWallpaper())
-        return 0;
-    const Picture seen = analyse(picture);
-    if (smart && seen.ok)
-        choice.mode = seen.tone > 70 ? "light" : "dark";
-    return save(choice, &seen);
+    return status;
 }
 
 // The folder chosen in shell.json (paths.wallpaperDir), or nothing.
@@ -501,7 +508,8 @@ int wmain(int argc, wchar_t** argv) {
     }
     if (command == L"wallpaper") {
         if (option == L"-f" && !arguments.empty())
-            return setWallpaper(arguments[0], smart);
+            return setWallpaper(
+                arguments[0], smart, std::find(arguments.begin(), arguments.end(), L"--own") != arguments.end());
         if (option == L"-r")
             return randomWallpaper(smart);
         if (option == L"-p" && !arguments.empty()) {
