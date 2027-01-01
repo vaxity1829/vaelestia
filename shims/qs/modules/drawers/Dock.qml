@@ -76,6 +76,29 @@ Item {
     readonly property string minimizedState: windows.map(w => `${w.lastIpcObject.address}:${w.lastIpcObject.hidden ? 1 : 0}`).join(" ")
     property string previousState
 
+    onWantedChanged: if (wanted)
+        screenState.dockShows++
+
+    // Asked for by the guide: up long enough to be looked at.
+    Connections {
+        function onDockAskChanged(): void {
+            if (!root.allowed)
+                return;
+            root.wanted = true;
+            shownOff.restart();
+        }
+
+        target: root.screenState
+    }
+
+    Timer {
+        id: shownOff
+
+        interval: 3000
+        onTriggered: if (!root.hovered)
+            root.wanted = false
+    }
+
     function closeMenu(): void {
         menu.shown = false;
         if (!hovered)

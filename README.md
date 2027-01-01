@@ -45,6 +45,7 @@ Vaelestia starts as Caelestia Shell and keeps going. Added on top of it:
 - **Free transform and perspective grids:** lay widgets flat along a wall or floor of your
   wallpaper.
 - **A desktop right-click menu** in the shell's own style.
+- **A guide** on the first start that shows where everything is and lets you try it.
 - **A mini taskbar** along the bottom edge, with icons that grow under the pointer and,
   if you like, a launcher button.
 - **A step-by-step installer and updates:** install for yourself or for everyone, and the
@@ -129,6 +130,19 @@ it somewhere it can stay and run `vaelestia-shell.exe`.
 
 **Updates:** the shell looks once an hour, and on Settings > Updates, for a newer
 `Vaelestia-Setup.exe` in this repository's releases.
+
+## The guide
+
+The first start opens a short guide in the shell's own style: the launcher,
+dashboard, sidebar, sliders, mini taskbar, workspaces, tiling, widgets,
+colours, Settings and the power menu. Each step can be skipped, gone back to,
+tried yourself or shown to you, and the guide folds into a corner while you try.
+Open it again with `>guide` in the launcher, from the desktop's right-click menu,
+the tray icon or Settings > About.
+
+<img src="docs/images/guide-1.webp" alt="The first screen of the guide: its steps listed down the left, beside a welcome and the Start button" width="100%">
+
+<sub>Made-up apps and figures. The song's lyric lines are stand-ins.</sub>
 
 ## Desktop widgets
 

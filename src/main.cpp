@@ -303,8 +303,11 @@ int main(int argc, char* argv[]) {
     qInfo() << "[Shell] graphics adapter" << qEnvironmentVariable("QT_D3D_ADAPTER_INDEX", u"(default)"_s);
     app::applySettings();
     // Test runs leave the desktop as they found it.
-    if (!testRun)
+    if (!testRun) {
         qputenv("CAELESTIA_TRAY_HOST", "1");
+        // The guide comes up by itself for someone who has not had it.
+        qputenv("VAELESTIA_OFFER_GUIDE", "1");
+    }
 
     QQuickStyle::setStyle(u"Basic"_s);
     setUpText();
@@ -350,6 +353,7 @@ int main(int argc, char* argv[]) {
         return -1;
     // The desktop's widgets and menu, which upstream has no place for.
     engine.load(QUrl(u"qrc:/qt/qml/qs/modules/widgets/Widgets.qml"_s));
+    engine.load(QUrl(u"qrc:/qt/qml/qs/modules/guide/GuideHost.qml"_s));
 
     qInfo() << "[Shell] Caelestia Windows shell started (Qt" << QT_VERSION_STR << ")";
 

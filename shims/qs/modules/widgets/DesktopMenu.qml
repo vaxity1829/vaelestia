@@ -9,6 +9,7 @@ import qs.components
 import qs.components.containers
 import qs.components.effects
 import qs.services
+import qs.modules.guide
 import qs.modules.nexus
 import qs.modules.widgets
 
@@ -98,6 +99,9 @@ StyledWindow {
             break;
         case "settings":
             WindowFactory.create();
+            break;
+        case "guide":
+            Guide.show();
             break;
         case "open":
             Desktop.open(arg);
@@ -399,6 +403,14 @@ StyledWindow {
                     label: "Open Terminal"
                     onEntered: closing.start()
                     onClicked: win.act("open", "wt.exe")
+                }
+
+                MenuRow {
+                    visible: win.target === null
+                    icon: "help"
+                    label: "Guide"
+                    onEntered: closing.start()
+                    onClicked: win.act("guide", null)
                 }
 
                 Separator {

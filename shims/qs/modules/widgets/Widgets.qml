@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Vaelestia
 import qs.services
+import qs.modules.guide
 import qs.modules.nexus
 import qs.modules.widgets
 
@@ -59,11 +60,11 @@ Scope {
         }
     }
 
-    // Editing the widgets, opening a panel or Settings: each fills up with
+    // Editing the widgets, opening a panel, Settings or the guide: each fills up with
     // pictures and controls. A moment after the last of them has gone, and once
     // after starting, all of that is let go. Never while one is up, where
     // fetching it back would show.
-    readonly property bool busy: WidgetStore.editing || WindowFactory.open > 0 || Screens.screens.some(screen => {
+    readonly property bool busy: WidgetStore.editing || WindowFactory.open > 0 || Guide.open || Screens.screens.some(screen => {
         const state = ShellState.forScreen(screen);
         return !!state && (state.launcher || state.dashboard || state.session || state.utilities || state.sidebar);
     })

@@ -843,14 +843,29 @@ Singleton {
         commit(); // where undoing ends
     }
 
+    // No widgets.json: nothing has ever been set up here, so it starts with a
+    // few. One that is there is left as it is, with widgets in it or with none.
+    function welcome(): void {
+        read(defaults.layout);
+        save();
+    }
+
+    WidgetDefaults {
+        id: defaults
+    }
+
     FileView {
         id: storage
 
         path: `${Paths.config}/widgets.json`
         onLoaded: root.read(text())
-        onLoadFailed: {
-            root.loaded = true;
-            root.commit();
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound) {
+                root.welcome();
+            } else {
+                root.loaded = true;
+                root.commit();
+            }
         }
     }
 

@@ -9,6 +9,7 @@ import Caelestia.Windows
 import qs.components
 import qs.services
 import qs.utils
+import qs.modules.guide
 import qs.modules.nexus.common
 
 PageBase {
@@ -139,6 +140,21 @@ PageBase {
             last: true
             label: Tr.tr("Loaded plugins")
             value: root.pluginCount.toString()
+        }
+
+        // The guide
+        SectionHeader {
+            text: Tr.tr("Help")
+        }
+
+        RowButton {
+            first: true
+            last: true
+            icon: "help"
+            text: Tr.tr("Guide")
+            subtext: Tr.tr("How the shell works, step by step")
+            trailingIcon: "chevron_right"
+            onClicked: Guide.show()
         }
 
         // Reset

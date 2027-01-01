@@ -117,6 +117,7 @@ enum Item : UINT {
     Tiling,
     DesktopMenu,
     EditWidgets,
+    ShowGuide,
     Restart,
     Quit
 };
@@ -504,6 +505,9 @@ void runItem(UINT item) {
     case EditWidgets:
         invoke(u"widgets.edit"_s);
         break;
+    case ShowGuide:
+        invoke(u"guide.open"_s);
+        break;
     case Restart:
         // Under vaelestia-host, it does the starting.
         if (qEnvironmentVariableIntValue("CAELESTIA_HOST") == 1) {
@@ -531,6 +535,7 @@ void showMenu(HWND window) {
     AppendMenuW(menu, MF_STRING, Settings, L"Shell settings");
     AppendMenuW(menu, MF_STRING, Hotkeys, L"Edit hotkeys");
     AppendMenuW(menu, MF_STRING, EditWidgets, L"Edit desktop widgets");
+    AppendMenuW(menu, MF_STRING, ShowGuide, L"Guide");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, checked(settings.value(QString::fromUtf16(kPowerKey), true).toBool()), PowerActions,
         L"Allow power actions (shut down, sleep, log out)");
