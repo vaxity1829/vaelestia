@@ -273,6 +273,7 @@ private:
     bool ownsForeground() const;
 
     bool m_active = false;
+    void* m_fullscreen = nullptr; // the fullscreen window in use when grabbing
     QVariantList m_windows;
     QElapsedTimer m_activation; // grace period right after requesting focus
     QList<QPointer<QWindow>> m_borrowed; // may take focus only while grabbed

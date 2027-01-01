@@ -135,9 +135,9 @@ it somewhere it can stay and run `vaelestia-shell.exe`.
 
 The first start opens a short guide in the shell's own style: the launcher,
 dashboard, sidebar, sliders, mini taskbar, workspaces, tiling, widgets,
-colours, Settings and the power menu. Every step has a moving picture of the
-mouse doing it: where to push, what to click and which way to drag. Each one
-can be skipped, gone back to, tried yourself or shown to you, and the guide
+colours, Settings and the power menu. Every step has a moving picture that shows
+the mouse way first (where to push, what to click, which way to drag) and then
+the keys. Each one can be skipped, gone back to, tried yourself or shown to you, and the guide
 folds into a corner while you try.
 Open it again with `>guide` in the launcher, from the desktop's right-click menu,
 the tray icon or Settings > About.

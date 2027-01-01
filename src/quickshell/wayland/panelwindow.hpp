@@ -212,6 +212,8 @@ public:
     // To the front of the always-on-top windows, without taking the focus: for
     // a pop-up that must show over a fullscreen app that pins itself there.
     Q_INVOKABLE void stackOnTop();
+    // The same, but only when a window covering the screen has got over it.
+    Q_INVOKABLE void stayOnTop();
 
     // Re-anchors to the current screen's geometry.
     void updateGeometry();

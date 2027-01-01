@@ -560,6 +560,30 @@ bool appWindow(HWND window) {
 
 } // namespace
 
+// Games and some players pin themselves above everything, and do it again as
+// soon as the keyboard leaves them: a panel called up over one is put back over.
+void PanelWindow::stayOnTop() {
+    if (!isVisible() || m_layer < WlrLayer::Top)
+        return;
+    const HWND own = reinterpret_cast<HWND>(winId());
+    MONITORINFO screen{};
+    screen.cbSize = sizeof(screen);
+    if (!GetMonitorInfoW(MonitorFromWindow(own, MONITOR_DEFAULTTONEAREST), &screen))
+        return;
+    for (HWND above = GetWindow(own, GW_HWNDPREV); above; above = GetWindow(above, GW_HWNDPREV)) {
+        DWORD process = 0;
+        GetWindowThreadProcessId(above, &process);
+        RECT rect{};
+        // Only for what covers the screen: menus, IMEs and overlays stay put.
+        if (process != GetCurrentProcessId() && appWindow(above) && GetWindowRect(above, &rect)
+            && rect.left <= screen.rcMonitor.left && rect.top <= screen.rcMonitor.top
+            && rect.right >= screen.rcMonitor.right && rect.bottom >= screen.rcMonitor.bottom) {
+            stackOnTop();
+            return;
+        }
+    }
+}
+
 // The widgets sit on the desktop: over it and under every app. Nothing in
 // Windows keeps a window there (showing the desktop brings the desktop over
 // everything), so this looks a few times a second and puts them back.

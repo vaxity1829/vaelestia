@@ -31,18 +31,20 @@ Singleton {
     readonly property var options: WinShell.options
     readonly property bool winKey: options.windowsKeyOpensLauncher ?? true
     readonly property string prefix: GlobalConfig.launcher.actionPrefix
+    // The keys that open the launcher.
+    readonly property var launcherCaps: winKey ? ["Win"] : ["Ctrl", "Alt", "A"]
     // Whether pushing to the bottom edge of an empty workspace opens the
     // launcher: it is the mini taskbar that does that.
     readonly property bool edgeLaunches: options.dockEnabled ?? true
-    // What the mouse does for each is `mouse`, shown first; `keys` is the other
-    // way to the same place.
+    // Each step has both ways: what the mouse does is `mouse`, what the keys do
+    // is `keys`, and its picture shows the one and then the other.
     readonly property var steps: [
         {
             id: "welcome",
             icon: "waving_hand",
             label: "Welcome",
             title: "Welcome to Vaelestia",
-            body: "The Caelestia shell, made for Windows. Everything in it opens with the mouse: each picture shows the move, and you can try it as you go. It takes a couple of minutes, and you can skip it whenever you like.",
+            body: "The Caelestia shell, made for Windows. Each picture shows how to do a thing with the mouse and then with the keys, and you can try either as you go. It takes a couple of minutes, and you can skip it whenever you like.",
             keys: []
         },
         {
@@ -56,7 +58,7 @@ Singleton {
                     text: "Click the logo on the bar"
                 }],
             keys: [{
-                    caps: winKey ? ["Win"] : ["Ctrl", "Alt", "A"],
+                    caps: launcherCaps,
                     text: "Launcher"
                 }],
             fold: ["launcher"],
@@ -138,7 +140,16 @@ Singleton {
                     icon: "mouse",
                     text: "Scroll on the bar"
                 }],
-            keys: [],
+            keys: [{
+                    caps: ["Vol +"],
+                    text: "Louder"
+                }, {
+                    caps: ["Vol \u2212"],
+                    text: "Quieter"
+                }, {
+                    caps: ["Mute"],
+                    text: ""
+                }],
             fold: ["osd"],
             done: ["osd"],
             coach: "Rest the pointer on the middle of the right edge.",
@@ -164,7 +175,13 @@ Singleton {
                     icon: "right_click",
                     text: "Right-click for more"
                 }],
-            keys: [],
+            keys: [{
+                    caps: ["Alt", "Tab"],
+                    text: "Switch windows"
+                }, {
+                    caps: ["Win", "Q"],
+                    text: "Close one"
+                }],
             fold: ["dock", "launcher"],
             done: ["dock"],
             coach: "Push the pointer to the middle of the bottom edge.",
@@ -266,7 +283,7 @@ Singleton {
             icon: "widgets",
             label: "Widgets",
             title: "Make the desktop yours",
-            body: "Right-click the desktop to add a clock, lyrics, weather and more. In edit mode drag them about, pull their sides, turn the wheel over one to size it, or lay them flat on a perspective grid.",
+            body: `Right-click the desktop, or type ${prefix}widgets in the launcher, to add a clock, lyrics, weather and more. Drag them about, pull their sides, turn the wheel over one to size it, or lay them flat on a perspective grid.`,
             mouse: [{
                     icon: "right_click",
                     text: "Right-click the desktop"
@@ -275,6 +292,9 @@ Singleton {
                     text: "Drag a widget to move it"
                 }],
             keys: [{
+                    caps: launcherCaps,
+                    text: `then ${prefix}widgets`
+                }, {
                     caps: ["Ctrl", "Z"],
                     text: "Undo while editing"
                 }],
@@ -303,7 +323,10 @@ Singleton {
                     icon: "right_click",
                     text: "Right-click, then Wallpaper & style"
                 }],
-            keys: [],
+            keys: [{
+                    caps: launcherCaps,
+                    text: `then ${prefix}wallpaper or ${prefix}scheme`
+                }],
             fold: ["launcher", "colours"],
             done: ["colours"],
             coach: "Pick a scheme or a wallpaper.",
@@ -387,7 +410,25 @@ Singleton {
                     icon: "right_click",
                     text: "Desktop: widgets"
                 }],
-            keys: []
+            keys: [{
+                    caps: launcherCaps,
+                    text: "Launcher"
+                }, {
+                    caps: ["Ctrl", "Alt", "D"],
+                    text: "Dashboard"
+                }, {
+                    caps: ["Ctrl", "Alt", "N"],
+                    text: "Notifications"
+                }, {
+                    caps: ["Ctrl", "Alt", "U"],
+                    text: "Switches"
+                }, {
+                    caps: ["Ctrl", "Alt", "S"],
+                    text: "Settings"
+                }, {
+                    caps: ["Ctrl", "Alt", "X"],
+                    text: "Power"
+                }]
         }
     ]
     readonly property var step: steps[index]

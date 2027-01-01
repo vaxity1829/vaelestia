@@ -21,6 +21,8 @@ Item {
     readonly property var step: Guide.step
     readonly property real navWidth: Math.min(228, Math.round(width * 0.24))
     readonly property bool low: height < 600
+    // Which way the picture is showing: "mouse", "keys", or "" with no picture.
+    readonly property string way: preview.item?.way ?? ""
 
     // ── The steps ───────────────────────────────────────────────────────────
 
@@ -154,6 +156,8 @@ Item {
                 clip: true
 
                 Loader {
+                    id: preview
+
                     anchors.fill: parent
                     anchors.margins: Tokens.padding.medium
                     sourceComponent: root.step.id === "welcome" || root.step.id === "done" ? emblem : sketch
@@ -165,6 +169,8 @@ Item {
                     GuideSketch {
                         scene: root.step.id
                         playing: root.live
+                        winKey: Guide.winKey
+                        prefix: Guide.prefix
                     }
                 }
 
@@ -205,47 +211,61 @@ Item {
                 }
             }
 
-            // With the mouse.
-            Flow {
+            // The two ways, side by side with their names; the one the picture
+            // is showing is lit, and a name plays its part from the start.
+            RowLayout {
                 Layout.fillWidth: true
                 visible: (root.step.mouse?.length ?? 0) > 0
-                spacing: Tokens.spacing.small
+                spacing: Tokens.spacing.medium
 
-                Repeater {
-                    model: root.step.mouse ?? []
+                WayTag {
+                    way: "mouse"
+                    icon: "mouse"
+                    text: "Mouse"
+                }
 
-                    MouseHint {
-                        required property var modelData
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
 
-                        icon: modelData.icon
-                        text: modelData.text
+                    Repeater {
+                        model: root.step.mouse ?? []
+
+                        MouseHint {
+                            required property var modelData
+
+                            icon: modelData.icon
+                            text: modelData.text
+                        }
                     }
                 }
             }
 
-            // Or with the keyboard.
-            Flow {
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.minimumHeight: 24
-                spacing: Tokens.spacing.large
+                Layout.minimumHeight: 26
+                spacing: Tokens.spacing.medium
 
-                StyledText {
+                WayTag {
                     visible: root.step.keys.length > 0
-                    text: "Or with keys"
-                    color: Colours.palette.m3outline
-                    font: Tokens.font.label.medium
-                    height: 22
-                    verticalAlignment: Text.AlignVCenter
+                    way: "keys"
+                    icon: "keyboard"
+                    text: "Keys"
                 }
 
-                Repeater {
-                    model: root.step.keys
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.large
 
-                    KeyCaps {
-                        required property var modelData
+                    Repeater {
+                        model: root.step.keys
 
-                        caps: modelData.caps
-                        text: modelData.text
+                        KeyCaps {
+                            required property var modelData
+
+                            caps: modelData.caps
+                            text: modelData.text
+                        }
                     }
                 }
             }
@@ -399,6 +419,46 @@ Item {
             type: IconButton.Text
             inactiveOnColour: hovered ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
             onClicked: Guide.close()
+        }
+    }
+
+    component WayTag: StyledRect {
+        id: tag
+
+        required property string way
+        required property string icon
+        required property string text
+        readonly property bool on: root.way === way
+
+        Layout.alignment: Qt.AlignTop
+        Layout.preferredWidth: 88
+        implicitHeight: 26
+        radius: Tokens.rounding.full
+        color: on ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainerHigh
+
+        Row {
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.extraSmall
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: tag.icon
+                fill: tag.on ? 1 : 0
+                color: tag.on ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+            }
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: tag.text
+                color: tag.on ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.label.medium
+            }
+        }
+
+        StateLayer {
+            radius: tag.radius
+            disabled: root.way === ""
+            onClicked: preview.item?.jump(tag.way)
         }
     }
 

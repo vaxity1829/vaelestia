@@ -136,6 +136,12 @@ class LauncherConfig : public settings::ObjectNode {
                 { u"command"_s, QStringList{ u"caelestia"_s, u"shell"_s, u"nexus"_s, u"open"_s } },
             }),
             vmap({
+                { u"name"_s, markCtx(u"Widgets"_s, u"launcher action"_s) },
+                { u"icon"_s, u"widgets"_s },
+                { u"description"_s, mark(u"Edit the desktop's widgets"_s) },
+                { u"command"_s, QStringList{ u"caelestia"_s, u"shell"_s, u"widgets"_s, u"edit"_s } },
+            }),
+            vmap({
                 { u"name"_s, markCtx(u"Guide"_s, u"launcher action"_s) },
                 { u"icon"_s, u"help"_s },
                 { u"description"_s, mark(u"How the shell works, step by step"_s) },

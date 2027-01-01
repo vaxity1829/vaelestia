@@ -82,6 +82,14 @@ Item {
             visible: (root.step.keys?.length ?? 0) > 0
             spacing: Tokens.spacing.medium
 
+            StyledText {
+                text: "Or with keys"
+                color: Colours.palette.m3outline
+                font: Tokens.font.label.medium
+                height: 22
+                verticalAlignment: Text.AlignVCenter
+            }
+
             Repeater {
                 model: root.step.keys
 

@@ -1035,6 +1035,8 @@ void HyprlandFocusGrab::setActive(bool active) {
     watchMouse(this, active);
     if (active) {
         wm::handover::borrow();
+        const HWND front = GetForegroundWindow();
+        m_fullscreen = front && coversScreen(front) ? front : nullptr;
         // Later in the event loop: the binding that lets the window take focus
         // may not have run yet.
         QTimer::singleShot(0, this, [this] {
@@ -1090,6 +1092,22 @@ bool HyprlandFocusGrab::ownsForeground() const {
 void HyprlandFocusGrab::checkForeground() {
     if (!m_active)
         return;
+    // A game with the screen to itself minimises the moment the keyboard leaves
+    // it, and Windows then hands the keyboard to whatever is next. That is no
+    // click elsewhere: it is taken back, once.
+    const HWND game = static_cast<HWND>(m_fullscreen);
+    if (game && IsIconic(game) && m_activation.elapsed() < 3000) {
+        m_fullscreen = nullptr;
+        wm::handover::steppedAside(game);
+        for (const auto& entry : std::as_const(m_windows)) {
+            if (auto* window = qobject_cast<QWindow*>(entry.value<QObject*>())) {
+                wm::activate(reinterpret_cast<HWND>(window->winId()));
+                break;
+            }
+        }
+        m_activation.restart();
+        return;
+    }
     // Activation is asynchronous: do not judge until one of the windows has
     // had a fair chance to come to the front.
     if (m_activation.elapsed() < 500 && !ownsForeground())

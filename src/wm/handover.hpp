@@ -13,6 +13,9 @@ void borrow();
 // A panel has let go of it. Nothing happens while `stillWanted` says another
 // panel holds on, or once something else has the focus.
 void giveBack();
+// The app borrowed from minimised itself when it lost the keyboard (a game with
+// the screen to itself): it is brought back when the keyboard is.
+void steppedAside(void* window);
 // Something was just started: the focus is for it, not for the lender.
 void launched();
 void setStillWanted(std::function<bool()> stillWanted);

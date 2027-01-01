@@ -18,6 +18,7 @@ constexpr int kLaunchPatience = 3000;
 constexpr int kSettle = 60;
 
 HWND lender = nullptr;
+HWND aside = nullptr; // see steppedAside
 ULONGLONG launchedAt = 0;
 quint64 ticket = 0; // the latest request; earlier ones are dropped
 std::function<bool()> wanted;
@@ -50,6 +51,7 @@ void borrow() {
     if (!front || isPanel(front))
         return;
     lender = isClass(front, L"Shell_TrayWnd") ? nullptr : front;
+    aside = nullptr;
 }
 
 void giveBack() {
@@ -62,11 +64,21 @@ void giveBack() {
         // Clicked into another app, or what was started has come up.
         if (front && !isPanel(front))
             return;
+        // Back into the game that minimised, unless something was started.
+        if (!starting && lender && lender == aside && IsIconic(lender)) {
+            aside = nullptr;
+            ShowWindowAsync(lender, SW_RESTORE);
+            return;
+        }
         // A slow program must still be able to take the focus: the desktop
         // does not get it back from under a launch.
         if (lender && !(starting && isDesktop(lender)))
             focusBack(lender);
     });
+}
+
+void steppedAside(void* window) {
+    aside = static_cast<HWND>(window);
 }
 
 void launched() {

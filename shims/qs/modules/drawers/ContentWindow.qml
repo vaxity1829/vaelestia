@@ -74,8 +74,21 @@ StyledWindow {
         target: root.screenState
     }
 
-    // An app going fullscreen (or leaving it) closes the launcher.
-    onAppFullscreenChanged: screenState.launcher = false
+    // A game that pins itself on top does it again as soon as the launcher takes
+    // the keyboard from it: put back over it for as long as a panel is up.
+    Timer {
+        running: root.appFullscreen && (root.screenState.launcher || root.screenState.osd)
+        interval: 16
+        repeat: true
+        onTriggered: root.stayOnTop()
+    }
+
+    // An app going fullscreen closes the launcher. One leaving it does not: a
+    // game with the screen to itself minimises when the launcher is called up.
+    onAppFullscreenChanged: {
+        if (appFullscreen)
+            screenState.launcher = false;
+    }
     onHasFullscreenChanged: {
         screenState.session = false;
         screenState.dashboard = false;
