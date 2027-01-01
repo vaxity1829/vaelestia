@@ -445,6 +445,13 @@ int randomWallpaper(bool smart) {
     }
     if (pictures.empty())
         return fail("no pictures in " + utf8(folders.empty() ? std::wstring() : folders.front().wstring()));
+    // Not the one chosen already, where there is another: "random" is to change it.
+    const std::wstring chosen = wide(read(wallpaperFile()));
+    if (pictures.size() > 1) {
+        std::erase_if(pictures, [&chosen](const fs::path& picture) {
+            return _wcsicmp(picture.generic_wstring().c_str(), chosen.c_str()) == 0;
+        });
+    }
     std::mt19937 random(std::random_device{}());
     return setWallpaper(pictures[std::uniform_int_distribution<size_t>(0, pictures.size() - 1)(random)], smart);
 }

@@ -113,7 +113,8 @@ Surface surfaceAt(POINT point) {
     const HWND root = GetAncestor(under, GA_ROOT);
     DWORD process = 0;
     GetWindowThreadProcessId(root, &process);
-    // The shell's own wallpaper lies over the desktop, icons and all.
+    // With no Windows desktop to lie in, the shell's wallpaper is a window of
+    // its own, and a click on it is a click on the desktop.
     if (process == GetCurrentProcessId()) {
         wchar_t title[32]{};
         InternalGetWindowText(root, title, 31);

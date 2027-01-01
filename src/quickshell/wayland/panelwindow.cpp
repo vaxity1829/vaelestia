@@ -463,9 +463,9 @@ void PanelWindow::applyWindowStyles() {
     SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 }
 
-// While the Windows wallpaper shows through, the background lives inside the
-// desktop, over the wallpaper (Wallpaper Engine's included) and under the
-// icons, so that nothing it draws covers an icon.
+// The background lives inside the desktop, over Windows' wallpaper (Wallpaper
+// Engine's included) and under the icons, so that nothing it draws covers an
+// icon: the shell's own picture or, see-through, only what it adds to Windows'.
 void PanelWindow::placeOnDesktop() {
     if (!handle() || title() != u"caelestia-background"_s)
         return;
@@ -478,7 +478,7 @@ void PanelWindow::placeOnDesktop() {
     }
     const HWND desktop = FindWindowW(L"Progman", nullptr);
     const HWND icons = desktop ? FindWindowExW(desktop, nullptr, L"SHELLDLL_DefView", nullptr) : nullptr;
-    const bool wanted = icons && color().alpha() == 0;
+    const bool wanted = icons != nullptr;
     const bool inside = desktop && GetAncestor(hwnd, GA_PARENT) == desktop;
     // Qt answers every reordering of a stays-on-bottom window with "bottom",
     // which in the desktop is underneath the wallpaper.

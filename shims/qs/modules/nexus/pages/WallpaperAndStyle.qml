@@ -96,7 +96,6 @@ PageBase {
                 type: IconTextButton.Tonal
                 horizontalPadding: Tokens.padding.extraLarge
                 verticalPadding: Tokens.padding.medium
-                disabled: !Config.background.wallpaperEnabled
                 onClicked: root.nState.openSubPage(1) // Wallpaper page
             }
 
@@ -116,7 +115,7 @@ PageBase {
         ToggleRow {
             first: true
             text: Tr.tr("Use the Windows wallpaper")
-            subtext: Tr.tr("Shows the Windows desktop, Wallpaper Engine included")
+            subtext: Tr.tr("Wallpaper Engine included. Picking a wallpaper turns this off")
             checked: !Config.background.wallpaperEnabled
             onToggled: {
                 GlobalConfig.background.wallpaperEnabled = !checked;

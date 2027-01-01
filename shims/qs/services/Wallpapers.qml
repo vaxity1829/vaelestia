@@ -1,5 +1,6 @@
 // Windows copy of qml/services/Wallpapers.qml: with no folder chosen, both
-// Pictures folders (plain and OneDrive's) are listed.
+// Pictures folders (plain and OneDrive's) are listed, and picking a wallpaper
+// switches "Use the Windows wallpaper" off, so that it is seen.
 pragma Singleton
 
 import QtQuick
@@ -39,6 +40,15 @@ Searcher {
     function setWallpaper(path: string): void {
         actualCurrent = path;
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
+        showChosen();
+    }
+
+    // While Windows' own wallpaper is what shows, the shell's takes over.
+    function showChosen(): void {
+        if (GlobalConfig.background.wallpaperEnabled)
+            return;
+        GlobalConfig.background.wallpaperEnabled = true;
+        schemeRefresh.restart();
     }
 
     function preview(path: string): void {
@@ -95,6 +105,8 @@ Searcher {
             if (!wall) {
                 wall = root.fallback;
                 Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
+            } else if (root.actualCurrent && wall !== root.actualCurrent && !wall.endsWith("/assets/wallpaper.webp")) {
+                root.showChosen(); // chosen by something else: "Random", a command line
             }
             root.actualCurrent = wall;
             root.previewColourLock = false;
@@ -113,6 +125,14 @@ Searcher {
         path: Paths.wallsdir
         alsoIn: Desktop.alsoWallpapers(Paths.wallsdir)
         filter: FileSystemModel.Images | FileSystemModel.Videos
+    }
+
+    // Once the setting has been saved, "dynamic" colours follow the picture.
+    Timer {
+        id: schemeRefresh
+
+        interval: 1500
+        onTriggered: Quickshell.execDetached(["caelestia", "scheme", "refresh"])
     }
 
     Process {

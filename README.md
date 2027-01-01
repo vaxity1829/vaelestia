@@ -22,7 +22,7 @@
 
 [What it adds](#more-than-caelestia) · [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour-8.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
+<img src="docs/images/tour-9.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
 <sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
 
@@ -71,11 +71,11 @@ mode and the lock screen, are not here. The details are [further down](#the-deta
 </tr>
 <tr>
 <td><img src="docs/images/settings.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
-<td><img src="docs/images/about-5.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
+<td><img src="docs/images/about-6.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/session.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
-<td><img src="docs/images/installer-5.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
+<td><img src="docs/images/installer-6.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
 </tr>
 </table>
 
@@ -340,10 +340,12 @@ Colours. "Dynamic" takes its colours from the wallpaper.
 has taken over your Pictures folder, both are looked in: the OneDrive one and
 the plain one in your user folder.
 
-Settings > Wallpaper & style > "Use the Windows wallpaper" hides the shell's
-wallpaper and shows the Windows desktop underneath, Wallpaper Engine included,
-with its icons still clickable. Wallpaper Engine keeps playing while the
-launcher and other panels are open.
+Settings > Wallpaper & style > "Use the Windows wallpaper" (on to begin with)
+hides the shell's wallpaper and shows the Windows desktop underneath, Wallpaper
+Engine included. Wallpaper Engine keeps playing while the launcher and other
+panels are open. Picking a wallpaper in the shell switches it off and shows
+your pick; switch it back on for the Windows one. Your desktop icons stay on top
+either way.
 
 Settings > Wallpaper & style > "Audio visualiser" draws bars along the bottom of
 the desktop that move with whatever is playing, Wallpaper Engine's own sound
