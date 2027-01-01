@@ -90,6 +90,10 @@ QString Quickshell::env(const QString& name) {
 }
 
 QString Quickshell::shellPath(const QString& path) {
+    // Upstream's shell.qml loads the text font from this file. main() has loaded
+    // it already, and a second copy of it takes some 70 MB.
+    if (path.startsWith(u"assets/google-sans-flex/"_s))
+        return {};
     return QCoreApplication::applicationDirPath() + u'/' + path;
 }
 

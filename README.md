@@ -22,7 +22,7 @@
 
 [What it adds](#more-than-caelestia) · [A look around](#a-look-around) · [Install](#install-it) · [Keys](#keys) · [Workspaces](#workspaces) · [Build it](#build-it-yourself)
 
-<img src="docs/images/tour-6.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
+<img src="docs/images/tour-7.webp" alt="A tour of Vaelestia: launcher, dashboard and weather, Wi-Fi and Bluetooth, volume, notifications, power menu, mini taskbar, colour schemes and settings" width="100%">
 
 <sub>Recorded with made-up apps, networks and notifications, over a plain backdrop. The pointer, zoom, highlight and labels were added for the tour. Song shown: "golden hour" by JVKE (the lines in its lyrics panel are stand-ins).</sub>
 
@@ -71,11 +71,11 @@ mode and the lock screen, are not here. The details are [further down](#the-deta
 </tr>
 <tr>
 <td><img src="docs/images/settings.webp" alt="Settings"><br><b>Settings</b><br><sub>Everything in one window, in the shell's own style.</sub></td>
-<td><img src="docs/images/about-3.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
+<td><img src="docs/images/about-4.webp" alt="About page"><br><b>About</b><br><sub>With the animated logo.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/session.webp" alt="Power menu"><br><b>Power menu</b><br><sub>Log out, shut down, hibernate, restart.</sub></td>
-<td><img src="docs/images/installer-3.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
+<td><img src="docs/images/installer-4.webp" alt="Installer"><br><b>Installer</b><br><sub>Just for you or for everyone. A newer one updates it; an older one warns you first.</sub></td>
 </tr>
 </table>
 
@@ -202,17 +202,47 @@ workspace comes up from below.
 | Win+S, Win+Alt+S | Show the special workspace, or move the window to it |
 | Win+Q | Close the window |
 | Win+F | Toggle maximised |
-| Win+Arrows, Win+Shift+Arrows | Focus, or snap, a window |
+| Win+Arrows | Focus a window |
+| Win+Shift+Arrows | Swap with that neighbour (tiling off: snap) |
 | Win+left-drag, Win+right-drag | Move, or resize, a window |
+| Win+Alt+Space | Float a tiled window, or tile it again |
+| Win+J | Turn a split: side by side, or stacked |
+| Win+= / -, Win+Shift+= / - | Wider or narrower, taller or shorter |
 
 Windows of other workspaces are cloaked, as Windows does with those of its other
 virtual desktops: a busy program cannot hold up the switch. Alt+Tab lists them
-all, and picking one goes to its workspace. They come back when the shell quits,
-or if it dies. Win+L stays with Windows, and windows of programs running as
-administrator may not follow their workspace.
+all, and picking one goes to its workspace. Anything else that calls a window up
+brings it to you instead: opening an app that only runs once (Task Manager,
+Settings) again, or clicking its tray icon or notification. They come back when
+the shell quits, or if it dies. Win+L stays with Windows, and windows of programs
+running as administrator may not follow their workspace.
+
+## Tiling
+
+Windows are laid out as Hyprland's "dwindle" layout does, moving with
+Caelestia's own animation curves:
+
+- A new window splits the one under the pointer, at once, even while its app is
+  still loading; the rest close up behind a window that goes.
+- Opening, moving and minimising run side by side: a window can be minimised
+  while it is still opening.
+- The focus follows the pointer. The window in use has an accent border.
+- A window just opened keeps the focus until you click elsewhere or move the
+  pointer onto it.
+- A window alone has the same gap round it as several do.
+- Hold a window by its title bar and the others fill its place. Drop it on a
+  window to take that half, or where it was to put everything back.
+- Drag an edge between two windows and both resize, live. The screen's own edges
+  do not move.
+- Each workspace has its own layout on each screen.
+- Dialogs, fixed-size windows, full screen games and floated windows are left
+  alone. So are programs running as administrator, which Windows does not let
+  the shell move.
+
+It is on by default. Settings > Windows, or the tray menu, turns it off and puts
+windows back where they were.
 
 ## The details
-
 <details>
 <summary><b>Taking over from Windows</b></summary>
 
@@ -221,7 +251,8 @@ arrow there opens the tray icons as a menu) has Quit, Restart and these switches
 
 | Menu item | Default | What it does |
 | --- | --- | --- |
-| Windows key opens the launcher | on | A lone tap no longer opens Start. Win+E, Win+Tab and the rest stay with Windows. |
+| Windows key opens the launcher | on | A lone tap no longer opens Start, over fullscreen apps too: the shell comes up with the launcher. Win+E, Win+Tab and the rest stay with Windows. |
+| Tile windows like Hyprland | on | See "Tiling". |
 | Round window corners like the shell's | on | See "Rounded corners". |
 | Hide the Windows taskbar | on | Comes back when the shell quits or crashes. |
 | Keep windows from minimising | off | Removes minimise buttons and undoes any minimising. Borderless fullscreen games are left alone. |
@@ -288,6 +319,10 @@ away; there the pointer has to rest on the edge a moment longer, and an app that
 keeps itself above all others stays over it. Minimising a window brings the
 taskbar up for a moment. On a workspace with no windows, the same edge opens the
 launcher instead.
+
+Right-click an icon for more: a new window of the app, minimise or restore,
+maximise, float or tile, move to another workspace, open the file location, and
+close that window or all of the app's.
 
 Settings > Mini taskbar sets whether icons magnify under the pointer, whether it
 stays visible, and its sizes. **Launcher button** (off to begin with) puts
@@ -387,7 +422,10 @@ it makes.
 
 ## Build it yourself
 
-Needs Qt 6.9.3 (`C:\Qt\6.9.3\msvc2022_64`) and Visual Studio 2022.
+Needs Qt 6.9.3 (`C:\Qt\6.9.3\msvc2022_64`) and Visual Studio 2022. With
+[Rust](https://rustup.rs) installed as well, the build includes Rust Edition
+(Settings > Experiments, the code in `rust\`); without it everything else is
+the same.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\package.ps1

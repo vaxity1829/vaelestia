@@ -800,6 +800,10 @@ void FloatingWindow::showEvent(QShowEvent* event) {
     SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
     const DWM_WINDOW_CORNER_PREFERENCE corners = DWMWCP_ROUND;
     DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
+    // An app of the shell's: on a workspace, and in a tile or over them.
+    SetPropW(hwnd, wm::kAppProperty, reinterpret_cast<HANDLE>(1));
+    if (!m_tiled)
+        SetPropW(hwnd, wm::kFloatProperty, reinterpret_cast<HANDLE>(1));
 
     // In front of the apps. Windows lets a program do that only when it has just
     // had input, which a click on a panel or a command from elsewhere does not
@@ -820,6 +824,10 @@ void FloatingWindow::showEvent(QShowEvent* event) {
 
 bool FloatingWindow::nativeEvent(const QByteArray& type, void* message, qintptr* result) {
     const auto* msg = static_cast<const MSG*>(message);
+    if (msg->message == WM_DESTROY) {
+        RemovePropW(msg->hwnd, wm::kAppProperty);
+        RemovePropW(msg->hwnd, wm::kFloatProperty);
+    }
     if (msg->message == WM_NCCALCSIZE && msg->wParam) {
         if (IsZoomed(msg->hwnd)) { // a maximised window overhangs the screen by its frame
             const UINT dpi = GetDpiForWindow(msg->hwnd);

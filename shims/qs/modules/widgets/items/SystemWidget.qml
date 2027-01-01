@@ -4,6 +4,7 @@ import QtQuick
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Services
+import Vaelestia
 import qs.components
 import qs.components.controls
 import qs.services
@@ -43,10 +44,104 @@ WidgetBase {
             }
             if (moved)
                 root.drawn = next;
+            if (root.rust)
+                root.tell();
         }
 
         target: WidgetStore
-        enabled: root.live
+        enabled: root.live || root.rust
+    }
+
+    // ── Rust Edition (Settings > Experiments) ────────────────────────────────
+    // The gauges and figures that move are drawn by the other program, where
+    // the ones here would have been, which stand still and unseen.
+    readonly property bool rust: RustEdition.system && !editing
+    // Pictures of the figures met so far, and what they were made for.
+    property var figures: ({})
+    property string madeFor
+
+    onRustChanged: rust ? tell() : drop()
+    Component.onDestruction: RustEdition.remove(uid)
+
+    function drop(): void {
+        figures = {};
+        RustEdition.remove(uid);
+    }
+
+    // The picture of a figure, its top left where `x` and `y` put it; `lean` 0
+    // has x at its left, 0.5 at its middle, 1 at its right.
+    function figure(value: real, x: real, y: real, lean: real, scale: real): var {
+        const text = `${Math.round(value * 100)}%`;
+        let made = figures[text];
+        if (!made || !RustEdition.holds(uid, text)) {
+            const drawn = Desktop.textRows(text, pen.font, 0, Text.AlignLeft, scale, true);
+            const row = drawn.rows[0];
+            RustEdition.hold(uid, text, row.data);
+            made = figures[text] = {
+                width: drawn.width,
+                x: row.x,
+                y: row.y,
+                w: row.w,
+                h: row.h
+            };
+        }
+        return RustEdition.picture(text, x - made.width * lean + made.x, y + made.y, made.w, made.h, ink, []);
+    }
+
+    function tell(): void {
+        const at = RustEdition.place(root);
+        if (!at) {
+            drop();
+            return;
+        }
+        const font = pen.font;
+        const stamp = [font.family, font.pixelSize, font.weight, font.italic, at.scale].join("/");
+        if (stamp !== madeFor) {
+            RustEdition.forget(uid);
+            figures = {};
+            madeFor = stamp;
+        }
+        const shapes = [];
+        const track = Qt.alpha(ink, 0.16);
+        const gauges = rings ? circles : meters;
+        for (let i = 0; i < gauges.count; ++i) {
+            const item = gauges.itemAt(i);
+            if (!item)
+                continue;
+            const v = value(item.modelData);
+            if (rings) {
+                // As CircularProgress draws it: what is left of the track, what
+                // is done, and a dot where the track ends.
+                const size = ringFit.size, stroke = size * 6 / 62, radius = (size - stroke) / 2;
+                const centre = item.gauge.mapToItem(root, size / 2, size / 2);
+                const done = Math.max(1 / 360, Math.min(1, v));
+                const gap = (Tokens.spacing.small + stroke) / (radius || 1) * 180 / Math.PI;
+                const left = Math.max(1 / 360, 360 * (1 - done) - 2 * gap);
+                const part = Math.min(1, left);
+                const end = (270 - gap) * Math.PI / 180;
+                const dot = part * Math.min(4, stroke);
+                shapes.push(RustEdition.arc(centre.x, centre.y, radius, part * stroke, -90 + 360 * done + gap, left, Qt.alpha(ink, track.a * part)));
+                shapes.push(RustEdition.arc(centre.x, centre.y, radius, stroke, -90, 360 * done, accent));
+                shapes.push(RustEdition.box(centre.x + radius * Math.cos(end) - dot / 2, centre.y + radius * Math.sin(end) - dot / 2, dot, dot, dot / 2, Qt.alpha(accent, part)));
+                const label = item.figure.mapToItem(root, item.figure.width / 2, 0);
+                shapes.push(figure(v, label.x, label.y, 0.5, at.scale));
+            } else {
+                const bar = item.track.mapToItem(root, 0, 0);
+                const height = item.track.height;
+                shapes.push(RustEdition.box(bar.x, bar.y, Math.max(height, item.track.width * v), height, height / 2, accent));
+                const label = item.figure.mapToItem(root, item.figure.width, 0);
+                shapes.push(figure(v, label.x, label.y, 1, at.scale));
+            }
+        }
+        RustEdition.scene(uid, at, cfg.shadow && cfg.background !== "card", live, shapes);
+    }
+
+    WidgetText {
+        id: pen
+
+        visible: false
+        cfg: root.cfg
+        size: (root.rings ? 12 : 13) * root.s
     }
 
     function icon(key: string): string {
@@ -201,24 +296,30 @@ WidgetBase {
             rowSpacing: root.ringDrop
 
             Repeater {
+                id: circles
+
                 model: root.rings ? root.shown : []
 
                 Column {
                     id: ring
 
                     required property string modelData
+                    property alias gauge: progress
+                    property alias figure: percent
 
                     width: root.ringFit.size
                     spacing: 4 * root.s
 
                     CircularProgress {
+                        id: progress
+
                         anchors.horizontalCenter: parent.horizontalCenter
                         implicitSize: root.ringFit.size
                         strokeWidth: root.ringFit.size * 6 / 62
-                        value: root.value(ring.modelData)
+                        value: root.rust ? 0 : root.value(ring.modelData)
 
-                        fgColour: root.accent
-                        bgColour: Qt.alpha(root.ink, 0.16)
+                        fgColour: root.rust ? "transparent" : root.accent
+                        bgColour: root.rust ? "transparent" : Qt.alpha(root.ink, 0.16)
 
                         WidgetIcon {
                             anchors.centerIn: parent
@@ -229,10 +330,13 @@ WidgetBase {
                     }
 
                     WidgetText {
+                        id: percent
+
                         anchors.horizontalCenter: parent.horizontalCenter
                         cfg: root.cfg
                         size: 12 * root.s
-                        text: `${Math.round(root.value(ring.modelData) * 100)}%`
+                        opacity: root.rust ? 0 : 1
+                        text: root.rust ? "100%" : `${Math.round(root.value(ring.modelData) * 100)}%`
                     }
                 }
             }
@@ -243,12 +347,16 @@ WidgetBase {
             spacing: root.barSpace
 
             Repeater {
+                id: meters
+
                 model: root.rings ? [] : root.shown
 
                 Column {
                     id: meter
 
                     required property string modelData
+                    property alias track: groove
+                    property alias figure: share
 
                     width: root.roomW > 0 ? root.width : 240 * root.s
                     spacing: 4 * root.s
@@ -266,21 +374,27 @@ WidgetBase {
                         }
 
                         WidgetText {
+                            id: share
+
                             anchors.right: parent.right
                             cfg: root.cfg
                             size: 13 * root.s
-                            text: `${Math.round(root.value(meter.modelData) * 100)}%`
+                            opacity: root.rust ? 0 : 1
+                            text: root.rust ? "100%" : `${Math.round(root.value(meter.modelData) * 100)}%`
                         }
                     }
 
                     Rectangle {
+                        id: groove
+
                         width: parent.width
                         height: root.thick
                         radius: height / 2
                         color: Qt.alpha(root.ink, 0.16)
 
                         Rectangle {
-                            width: Math.max(parent.height, parent.width * root.value(meter.modelData))
+                            visible: !root.rust
+                            width: root.rust ? 0 : Math.max(parent.height, parent.width * root.value(meter.modelData))
                             height: parent.height
                             radius: height / 2
                             color: root.accent

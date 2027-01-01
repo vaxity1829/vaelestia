@@ -28,6 +28,7 @@
 #include "taskbar.hpp"
 #include "winkey.hpp"
 #include "windows/winshell.hpp"
+#include "wm/tiling.hpp"
 #include "wm/wm.hpp"
 
 namespace app {
@@ -55,6 +56,7 @@ constexpr auto kTaskbarKey = u"hideTaskbar";
 constexpr auto kMinimizeKey = u"keepFromMinimising";
 constexpr auto kBindsKey = u"windowShortcuts";
 constexpr auto kCornersKey = u"roundCorners";
+constexpr auto kTilingKey = u"tiling";
 constexpr auto kDesktopMenuKey = u"desktopMenu";
 
 // The mini taskbar (shims/qs/modules/drawers/Dock.qml): its switches, with
@@ -70,6 +72,15 @@ constexpr Switch kDockSwitches[] = {
     { u"dockOverFullscreen", true },
     { u"dockPeek", true },
     { u"dockLauncher", false },
+};
+// Settings > Experiments (shims/qs/modules/widgets/RustEdition.qml).
+constexpr Switch kExperiments[] = {
+    { u"rustEdition", false },
+    // Its parts, each to be tried on its own.
+    { u"rustVisualiser", true },
+    { u"rustLyrics", true },
+    { u"rustSystem", true },
+    { u"rustMedia", true },
 };
 struct Number {
     const char16_t* key;
@@ -102,6 +113,7 @@ enum Item : UINT {
     BlockMinimize,
     ReplaceShell,
     RoundCorners,
+    Tiling,
     DesktopMenu,
     EditWidgets,
     Restart,
@@ -154,6 +166,7 @@ QVariantMap options() {
     QVariantMap now;
     const auto add = [&now](const char16_t* key, bool value) { now.insert(QString::fromUtf16(key), value); };
     add(kReplaceKey, isOn(kReplaceKey));
+    add(kTilingKey, isOn(kTilingKey, true));
     add(kCornersKey, isOn(kCornersKey, true) && corners::installed());
     add(kWindowsKey, isOn(kWindowsKey, true));
     add(kBindsKey, isOn(kBindsKey, true));
@@ -164,6 +177,8 @@ QVariantMap options() {
     add(kPowerKey, isOn(kPowerKey, true));
     add(kIdleKey, isOn(kIdleKey, true));
     for (const Switch& option : kDockSwitches)
+        add(option.key, isOn(option.key, option.fallback));
+    for (const Switch& option : kExperiments)
         add(option.key, isOn(option.key, option.fallback));
     for (const Number& option : kDockNumbers) {
         const QString key = QString::fromUtf16(option.key);
@@ -224,8 +239,8 @@ void setOption(const QString& key, bool on) {
     caelestia::win::WinShell::instance()->refresh();
 }
 
-// What the Settings app changes. The mini taskbar reads its own settings; the
-// others have something to carry out.
+// What the Settings app changes. The mini taskbar and the experiments read their
+// own settings; the others have something to carry out.
 void setFromSettings(const QString& key, const QVariant& value) {
     for (const Number& option : kDockNumbers) {
         if (key == QStringView(option.key)) {
@@ -234,6 +249,12 @@ void setFromSettings(const QString& key, const QVariant& value) {
         }
     }
     for (const Switch& option : kDockSwitches) {
+        if (key == QStringView(option.key)) {
+            QSettings().setValue(key, value.toBool());
+            return;
+        }
+    }
+    for (const Switch& option : kExperiments) {
         if (key == QStringView(option.key)) {
             QSettings().setValue(key, value.toBool());
             return;
@@ -321,6 +342,12 @@ void forgetDockSettings() {
         stored.remove(QString::fromUtf16(option.key));
 }
 
+void forgetExperiments() {
+    QSettings stored;
+    for (const Switch& option : kExperiments)
+        stored.remove(QString::fromUtf16(option.key));
+}
+
 // The wallpaper's colours, again: "dynamic" follows it.
 void refreshColours() {
     QProcess::startDetached(QCoreApplication::applicationDirPath() + u"/caelestia.exe"_s, { u"scheme"_s, u"refresh"_s });
@@ -341,7 +368,8 @@ void resetColours() {
 void resetSwitches() {
     for (const auto& [key, on] : { std::pair(kCornersKey, true), std::pair(kWindowsKey, true),
              std::pair(kBindsKey, true), std::pair(kTaskbarKey, true), std::pair(kMinimizeKey, false),
-             std::pair(kPowerKey, true), std::pair(kIdleKey, true), std::pair(kDesktopMenuKey, true) })
+             std::pair(kPowerKey, true), std::pair(kIdleKey, true), std::pair(kDesktopMenuKey, true),
+             std::pair(kTilingKey, true) })
         setFromSettings(QString::fromUtf16(key), on);
 }
 
@@ -355,6 +383,10 @@ void resetSettings(const QString& group) {
     }
     if (group == u"windows"_s) {
         resetSwitches();
+        return;
+    }
+    if (group == u"experiments"_s) {
+        forgetExperiments();
         return;
     }
     if (!group.isEmpty()) {
@@ -377,6 +409,7 @@ void resetSettings(const QString& group) {
         }
     }
     forgetDockSettings();
+    forgetExperiments();
     resetColours();
     resetSwitches();
 }
@@ -461,6 +494,9 @@ void runItem(UINT item) {
     case RoundCorners:
         flip(kCornersKey, false);
         break;
+    case Tiling:
+        flip(kTilingKey, true);
+        break;
     case DesktopMenu:
         flip(kDesktopMenuKey, true);
         break;
@@ -502,6 +538,7 @@ void showMenu(HWND window) {
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, checked(isOn(kWindowsKey, true)), WindowsKey, L"Windows key opens the launcher");
     AppendMenuW(menu, checked(isOn(kBindsKey, true)), Shortcuts, L"Window shortcuts (Win+1\x2026" L"0, Win+Q, Win+drag)");
+    AppendMenuW(menu, checked(isOn(kTilingKey, true)), Tiling, L"Tile windows like Hyprland");
     const bool replacing = isOn(kReplaceKey);
     if (qs::shim::explorerTaskbar())
         AppendMenuW(menu, checked(replacing || isOn(kTaskbarKey, true)) | (replacing ? MF_GRAYED : 0u), HideTaskbar,
@@ -666,6 +703,7 @@ void applyDesktopSettings() {
 
     blockMinimizing(isOn(kMinimizeKey));
     roundWindows();
+    wm::tiling::setEnabled(isOn(kTilingKey, true));
 
     // Also restores a taskbar left hidden by a copy that did not get to.
     if (replacing || isOn(kTaskbarKey, true))

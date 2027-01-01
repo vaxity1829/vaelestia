@@ -15,6 +15,7 @@
 #include "media.hpp"
 #include "minimize.hpp"
 #include "quickshell/explorer.hpp"
+#include "wm/tiling.hpp"
 #include "wm/wm.hpp"
 
 namespace app {
@@ -38,6 +39,7 @@ bool swallowed[256]{};  // keys whose press was taken: take the release too
 struct Drag {
     HWND window = nullptr;
     bool resize = false;
+    bool tiled = false; // a tile being resized: tiling.cpp sizes it
     bool left = false; // which edges a resize moves
     bool top = false;
     POINT from{};
@@ -174,10 +176,26 @@ bool bind(DWORD code, bool repeat) {
     int dy = code == VK_UP ? -1 : code == VK_DOWN ? 1 : 0;
     if (ctrl && !shift && !alt && dx)
         return once([dx] { wm::switchBy(dx); });
+    const bool tiled = wm::tiling::enabled();
     if (!ctrl && !alt && (dx || dy)) {
+        if (shift && tiled)
+            return once([window, dx, dy] { wm::tiling::swap(window, dx, dy); });
         if (shift)
             return once([window, dx, dy] { wm::snap(window, dx, dy); });
         return once([dx, dy] { wm::focusDirection(dx, dy); });
+    }
+    // Caelestia's layout binds, while windows are tiled.
+    if (tiled && !ctrl) {
+        if (code == VK_SPACE && alt && !shift) // plain Win+Space stays the input language
+            return once([window] { wm::tiling::toggleFloating(window); });
+        if (code == 'J' && !alt && !shift)
+            return once([window] { wm::tiling::toggleSplit(window); });
+        if ((code == VK_OEM_PLUS || code == VK_OEM_MINUS) && !alt) {
+            // Win+= and Win+- for the width, with Shift for the height.
+            const int step = code == VK_OEM_PLUS ? 1 : -1;
+            onGui([window, step, shift] { wm::tiling::resize(window, shift ? 0 : step, shift ? step : 0); });
+            return true;
+        }
     }
     if (!ctrl && !shift && !alt && (code == VK_PRIOR || code == VK_NEXT))
         return once([code] { wm::switchBy(code == VK_PRIOR ? -1 : 1); });
@@ -302,6 +320,7 @@ bool beginDrag(HWND window, POINT point, bool resize) {
     drag = Drag{};
     drag.window = window;
     drag.resize = resize;
+    drag.tiled = resize && wm::tiling::tiled(window);
     drag.from = point;
     if (!GetWindowRect(window, &drag.rect))
         return false;
@@ -323,12 +342,17 @@ bool beginDrag(HWND window, POINT point, bool resize) {
     // Resizing moves the corner nearest to the pointer.
     drag.left = point.x < (drag.rect.left + drag.rect.right) / 2;
     drag.top = point.y < (drag.rect.top + drag.rect.bottom) / 2;
-    onGui([window] { wm::activate(window); });
+    onGui([window, resize] {
+        wm::tiling::dragStarted(window, resize ? wm::tiling::Grip::Resize : wm::tiling::Grip::Move);
+        wm::activate(window);
+    });
     return true;
 }
 
 // `last` sets the final place, whatever is still being drawn.
 void moveDrag(POINT point, bool last = false) {
+    if (drag.tiled)
+        return;
     const DWORD now = GetTickCount();
     if (!last && now - drag.lastMove < 8)
         return;
@@ -400,6 +424,7 @@ LRESULT CALLBACK mouseHook(int code, WPARAM message, LPARAM parameter) {
             if (const HWND window = drag.window) {
                 moveDrag(point, true);
                 drag.window = nullptr;
+                onGui([window, point] { wm::tiling::dragEnded(window, point); });
             }
             return 1;
         }

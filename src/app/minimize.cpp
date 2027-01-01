@@ -112,7 +112,7 @@ void CALLBACK minimised(HWINEVENTHOOK, DWORD, HWND window, LONG object, LONG chi
     // Not at once: an app that minimises to the tray hides its window just after.
     QTimer::singleShot(30, qApp, [window] {
         if (blocking && IsWindowVisible(window) && IsIconic(window) && !fillsScreen(window))
-            ShowWindowAsync(window, SW_RESTORE);
+            wm::showState(window, SW_RESTORE);
     });
 }
 

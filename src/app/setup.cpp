@@ -66,6 +66,7 @@ struct Choice {
 };
 constexpr Choice kChoices[] = {
     { u"replaceExplorer", u"replaceExplorer", false },
+    { u"tiling", u"tiling", true },
     { u"roundCorners", u"roundCorners", true },
     { u"windowsKey", u"windowsKeyOpensLauncher", true },
     { u"shortcuts", u"windowShortcuts", true },

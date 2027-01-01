@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell.Services.Mpris
 import Caelestia.Config
+import Vaelestia
 import qs.components
 import qs.services
 import qs.modules.widgets
@@ -48,6 +49,63 @@ WidgetBase {
 
     onPlayerChanged: sync()
     onCoverChanged: pop.restart()
+
+    // ── Rust Edition (Settings > Experiments) ────────────────────────────────
+    // How far the song is, as a bar and a time, is drawn by the other program,
+    // where the ones here would have been.
+    readonly property bool rust: RustEdition.media && !editing && cfg.progress && !blank
+
+    onRustChanged: rust ? tell() : RustEdition.remove(uid)
+    onPositionChanged: {
+        if (rust)
+            tell();
+    }
+    Component.onDestruction: RustEdition.remove(uid)
+
+    function tell(): void {
+        const at = RustEdition.place(root);
+        if (!at) {
+            RustEdition.remove(uid);
+            return;
+        }
+        const origin = groove.mapToItem(root, 0, 0);
+        const height = groove.height;
+        const shapes = [RustEdition.box(origin.x, origin.y, Math.max(height, groove.width * bar.done), height, height / 2, accent)];
+        // The time so far, at the bar's lower left.
+        const font = elapsed.font;
+        const stamp = [time(position), font.family, font.pixelSize, font.weight, font.italic, at.scale].join("/");
+        if (clock?.stamp !== stamp || !RustEdition.holds(uid, clock.name)) {
+            const row = Desktop.textRows(time(position), font, 0, Text.AlignLeft, at.scale, true).rows[0];
+            const name = `t${++made}`;
+            RustEdition.hold(uid, name, row.data);
+            clock = {
+                stamp,
+                name,
+                x: row.x,
+                y: row.y,
+                w: row.w,
+                h: row.h
+            };
+        }
+        const place = elapsed.mapToItem(root, 0, 0);
+        shapes.push(RustEdition.picture(clock.name, place.x + clock.x, place.y + clock.y, clock.w, clock.h, Qt.alpha(ink, ink.a * elapsed.faint), []));
+        RustEdition.scene(uid, at, cfg.shadow && cfg.background !== "card", live, shapes);
+        RustEdition.keep(uid, [clock.name]);
+    }
+
+    // The picture of the time, and how many there have been.
+    property var clock: null
+    property int made
+
+    // For the widget moving or fading, and the bar's hover.
+    Connections {
+        function onBeat(): void {
+            root.tell();
+        }
+
+        target: WidgetStore
+        enabled: root.rust
+    }
 
     Anim {
         id: pop
@@ -152,6 +210,8 @@ WidgetBase {
             height: 30 * root.s
 
             Rectangle {
+                id: groove
+
                 y: 8 * root.s
                 width: parent.width
                 height: (seek.containsMouse ? 7 : 5) * root.s
@@ -159,7 +219,8 @@ WidgetBase {
                 color: Qt.alpha(root.ink, 0.18)
 
                 Rectangle {
-                    width: Math.max(parent.height, parent.width * bar.done)
+                    visible: !root.rust
+                    width: root.rust ? 0 : Math.max(parent.height, parent.width * bar.done)
                     height: parent.height
                     radius: height / 2
                     color: root.accent
@@ -187,12 +248,16 @@ WidgetBase {
             }
 
             WidgetText {
+                id: elapsed
+
+                readonly property real faint: 0.65
+
                 anchors.bottom: parent.bottom
                 cfg: root.cfg
                 size: 11 * root.s
                 weight: 500
-                opacity: 0.65
-                text: root.time(root.position)
+                opacity: root.rust ? 0 : faint
+                text: root.rust ? "0:00" : root.time(root.position)
             }
 
             WidgetText {

@@ -15,6 +15,7 @@
 #include <propkey.h>
 
 #include "wm/handover.hpp"
+#include "wm/open.hpp"
 
 namespace qs::shim {
 
@@ -118,11 +119,12 @@ DesktopEntry::DesktopEntry(const QString& id, const QString& name, const QString
 void DesktopEntry::execute() const {
     wm::handover::launched();
     // Through the shell's own entry, so shortcut arguments and Store apps work.
-    const std::wstring path = shellPathOf(m_id).toStdWString();
-    const auto result = reinterpret_cast<INT_PTR>(
-        ShellExecuteW(nullptr, L"open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
-    if (result <= 32)
-        qCWarning(lcEntries) << "could not start" << m_name << "error" << result;
+    // File Explorer's entry only brings an open window forward, though: the
+    // program itself opens another.
+    const std::wstring path = m_id.compare(u"Microsoft.Windows.Explorer"_s, Qt::CaseInsensitive) == 0
+        ? std::wstring(L"explorer.exe")
+        : shellPathOf(m_id).toStdWString();
+    wm::open(path);
 }
 
 bool DesktopEntry::matches(const QString& needle) const {

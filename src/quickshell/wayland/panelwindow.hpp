@@ -274,6 +274,8 @@ class FloatingWindow : public QsWindow {
     QML_NAMED_ELEMENT(FloatingWindow)
 
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged)
+    // Takes a tile like any app, where a dialog stays floating over them.
+    Q_PROPERTY(bool tiled MEMBER m_tiled)
 
 public:
     explicit FloatingWindow(QWindow* parent = nullptr);
@@ -290,6 +292,7 @@ protected:
 
 private:
     QString m_name;
+    bool m_tiled = false;
 };
 
 } // namespace qs::shim

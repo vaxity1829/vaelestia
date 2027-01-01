@@ -6,6 +6,7 @@
 #include <qcoreapplication.h>
 #include <qdatetime.h>
 #include <qdir.h>
+#include <qendian.h>
 #include <qfile.h>
 #include <qfileinfo.h>
 #include <qfontdatabase.h>
@@ -42,6 +43,8 @@
 #include <shellapi.h>
 #include <shellscalingapi.h>
 
+#include <cstring>
+#include <memory>
 #include <vector>
 
 using Qt::StringLiterals::operator""_s;
@@ -181,6 +184,71 @@ void preferDisplayAdapter() {
     factory->Release();
 }
 
+// Cuts a variable font's list of named styles ("Thin", "Bold Italic", ...) down
+// to those with `value` on the axis `tag`. Nothing else of the font changes.
+void keepStyles(uchar* font, qint64 size, const char* tag, int value) {
+    const auto two = [font](qint64 at) { return qFromBigEndian<quint16>(font + at); };
+    const auto four = [font](qint64 at) { return qFromBigEndian<quint32>(font + at); };
+    if (size < 12)
+        return;
+    qint64 table = 0; // 'fvar', where the axes and named styles are
+    for (int i = 0; i < two(4) && 28 + 16 * i <= size; ++i) {
+        if (std::memcmp(font + 12 + 16 * i, "fvar", 4) == 0)
+            table = four(20 + 16 * i);
+    }
+    if (!table || table + 16 > size)
+        return;
+    const qint64 axes = table + two(table + 4);
+    const int axisCount = two(table + 8), axisSize = two(table + 10);
+    const int count = two(table + 12), each = two(table + 14);
+    const qint64 styles = axes + qint64(axisCount) * axisSize;
+    if (styles + qint64(count) * each > size || each < 4 + 4 * axisCount)
+        return;
+    int axis = -1;
+    for (int i = 0; i < axisCount; ++i) {
+        if (std::memcmp(font + axes + qint64(i) * axisSize, tag, 4) == 0)
+            axis = i;
+    }
+    if (axis < 0)
+        return;
+    int kept = 0;
+    for (int i = 0; i < count; ++i) {
+        const qint64 style = styles + qint64(i) * each;
+        if (static_cast<qint32>(four(style + 4 + 4 * axis)) != value * 65536)
+            continue;
+        if (kept != i)
+            std::memcpy(font + styles + qint64(kept) * each, font + style, each);
+        ++kept;
+    }
+    if (kept)
+        qToBigEndian<quint16>(static_cast<quint16>(kept), font + table + 12);
+}
+
+// Loads a font of assets/. Qt holds a whole copy of a variable font for each
+// named style in it, some 200 MB for the two big ones here, so `keepStyles` can
+// cut their lists down. The file is read where it lies (changed pages only are
+// copied), or from inside the program if it is not there.
+void addFont(const QString& name, const char* tag = nullptr, int value = 0) {
+    static std::vector<std::unique_ptr<QFile>> mapped; // read for as long as the program runs
+    auto file = std::make_unique<QFile>(QCoreApplication::applicationDirPath() + u"/assets/"_s + name);
+    uchar* bytes = file->open(QIODevice::ReadOnly) ? file->map(0, file->size(), QFileDevice::MapPrivateOption) : nullptr;
+    QByteArray data;
+    if (bytes) {
+        if (tag)
+            keepStyles(bytes, file->size(), tag, value);
+        data = QByteArray::fromRawData(reinterpret_cast<const char*>(bytes), file->size());
+        mapped.push_back(std::move(file));
+    } else {
+        QFile inside(u":/assets/"_s + name);
+        if (inside.open(QIODevice::ReadOnly))
+            data = inside.readAll();
+        if (tag)
+            keepStyles(reinterpret_cast<uchar*>(data.data()), data.size(), tag, value);
+    }
+    if (data.isEmpty() || QFontDatabase::addApplicationFontFromData(data) < 0)
+        qWarning() << "[Shell] Could not load font" << name;
+}
+
 // Fonts, for the shell and its installer alike.
 void setUpText() {
     // For text without a font of the theme's (src/config/font.cpp has those).
@@ -192,13 +260,13 @@ void setUpText() {
     QFont::insertSubstitution(u"GoogleSansFlex"_s, u"Google Sans Flex"_s);
     QFont::insertSubstitutions(u"CaskaydiaCove NF"_s, { u"Cascadia Code NF"_s, u"Cascadia Mono"_s, u"Consolas"_s });
 
-    // Upstream expects these as installed system fonts.
-    for (const auto* font : { ":/assets/fonts/MaterialSymbolsRounded-FILL,GRAD,opsz,wght.ttf",
-             ":/assets/fonts/Rubik-VariableFont_wght.ttf",
-             ":/assets/google-sans-flex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf" }) {
-        if (QFontDatabase::addApplicationFont(QString::fromLatin1(font)) < 0)
-            qWarning() << "[Shell] Could not load font" << font;
-    }
+    // Upstream expects these as installed system fonts. Weights are set on the
+    // fonts' own weight axis, so few named styles are needed: Bold for the icons
+    // (Qt would fake it otherwise), and the upright ones for the text (italic
+    // comes out the same without its own).
+    addFont(u"fonts/MaterialSymbolsRounded-FILL,GRAD,opsz,wght.ttf"_s, "wght", 700);
+    addFont(u"fonts/Rubik-VariableFont_wght.ttf"_s);
+    addFont(u"google-sans-flex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf"_s, "slnt", 0);
 }
 } // namespace
 

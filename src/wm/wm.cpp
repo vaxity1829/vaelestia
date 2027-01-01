@@ -1,7 +1,9 @@
 #include "wm.hpp"
 
+#include "animator.hpp"
 #include "cloak.hpp"
 #include "focusguard.hpp"
+#include "tiling.hpp"
 #include "transition.hpp"
 
 #include <qcoreapplication.h>
@@ -43,7 +45,18 @@ bool leftoversHeld = false; // several changes are coming: write once, after
 HWND lifted = nullptr;
 quint64 lifts = 0;
 
+// Windows are being shown and hidden. Each call to Explorer lets waiting events
+// in, and those must not take a window that has yet to move for one that is
+// where it should not be.
+int rearranging = 0;
+struct Rearranging {
+    Rearranging() { ++rearranging; }
+    ~Rearranging() { --rearranging; }
+    Q_DISABLE_COPY_MOVE(Rearranging)
+};
+
 void changed() {
+    tiling::refresh();
     if (changedCallback)
         changedCallback();
 }
@@ -86,10 +99,8 @@ bool onScreen(int workspace) {
 // Gives windows seen for the first time the workspace being looked at, and
 // forgets those that are gone.
 void adopt() {
-    for (const HWND window : allWindows()) {
-        if (!hidden.contains(window) && !home.contains(window) && manages(window))
-            home.insert(window, shownWorkspace);
-    }
+    for (const HWND window : allWindows())
+        claim(window);
     for (auto it = home.begin(); it != home.end();) {
         if (IsWindow(it.key())) {
             ++it;
@@ -194,6 +205,7 @@ void hide(HWND window, const QList<HWND>& popups) {
 }
 
 void show(HWND window) {
+    const Rearranging still;
     hidden.remove(window);
     untuck(window);
     for (const HWND popup : ownedHidden.take(window))
@@ -211,6 +223,7 @@ void writeLeftovers() {
 }
 
 void hideAll(const QList<HWND>& windows) {
+    const Rearranging still;
     const QList<HWND> all = allWindows();
     QList<std::pair<HWND, QList<HWND>>> going;
     for (const HWND window : windows) {
@@ -274,6 +287,7 @@ void dropCovered(QList<transition::Layer>& layers) {
 // left, and those leaving carry on the same way. The special workspace lies over
 // the others (`overlaid`), so it comes up from below and goes back down.
 void apply(int direction = 0, bool overlaid = false) {
+    const Rearranging still;
     QList<HWND> incoming;
     QList<HWND> outgoing;
     QList<transition::Layer> layers;
@@ -321,6 +335,7 @@ void apply(int direction = 0, bool overlaid = false) {
             return true;
         };
         dropCovered(layers);
+        animator::finish(); // tiles on their way are there at once
         transition::start(layers, overlaid, appear, leave, settled);
     }
 }
@@ -368,11 +383,36 @@ void focusLater(HWND window) {
     QTimer::singleShot(40, qApp, [window, request] { focusOnceShown(window, request, 0); });
 }
 
+// The windows Alt+Tab and Task View are made of.
+bool isSwitcher(HWND window) {
+    wchar_t name[64]{};
+    GetClassNameW(window, name, 63);
+    const QString value = QString::fromWCharArray(name);
+    return value == u"XamlExplorerHostIslandWindow"_s || value == u"ForegroundStaging"_s
+        || value == u"MultitaskingViewFrame"_s || value == u"TaskSwitcherWnd"_s;
+}
+
+// Closed, minimised or put away by its own program.
+bool gone(HWND window) {
+    return !IsWindow(window) || !IsWindowVisible(window) || IsIconic(window)
+        || (!hidden.contains(window) && isCloaked(window));
+}
+
+HWND inFocus = nullptr;  // a program's window; none while it is one of the shell's
+bool inSwitcher = false; // the user is looking through Alt+Tab or Task View
+
 void CALLBACK windowEvent(HWINEVENTHOOK, DWORD event, HWND window, LONG object, LONG child, DWORD, DWORD) {
     if (!window || object != OBJID_WINDOW || child != CHILDID_SELF)
         return;
-    // A program brought one of its hidden windows up by itself (a tray click, a
-    // second launch), or the user picked it in Alt+Tab: go where it lives.
+    bool picked = false;   // chosen in Alt+Tab
+    bool handedOn = false; // Windows' own choice, as the window in use went
+    if (event == EVENT_SYSTEM_FOREGROUND) {
+        picked = std::exchange(inSwitcher, isSwitcher(window));
+        handedOn = inFocus && gone(inFocus);
+        inFocus = processOf(window) == GetCurrentProcessId() && !GetPropW(window, kAppProperty) ? nullptr : window;
+    }
+    // A program brought one of its hidden windows up: a second launch, a click on
+    // its tray icon or notification, or Alt+Tab.
     if (hidden.contains(window)) {
         // A cloaked window counts as shown all along: only its being made the one
         // in use says that somebody wants it.
@@ -381,15 +421,26 @@ void CALLBACK windowEvent(HWINEVENTHOOK, DWORD event, HWND window, LONG object, 
             return;
         // Those opened here without ever taking the focus stay here.
         adopt();
-        const int target = home.value(window, shownWorkspace);
-        show(window);
-        if (target == kSpecial) {
-            special = true;
+        const int here = special ? kSpecial : shownWorkspace;
+        if (picked) { // go where it lives
+            const int target = home.value(window, shownWorkspace);
+            if (target == kSpecial) {
+                special = true;
+            } else {
+                shownWorkspace = target;
+                special = false;
+            }
+            apply(); // it is among those coming in
+        } else if (handedOn) { // nobody asked for it: the focus stays here
+            focusLater(topOf(here));
+            return;
         } else {
-            shownWorkspace = target;
-            special = false;
+            // Asked for from here, and one that opens only once (Task Manager,
+            // Settings): it comes over, and the user stays put.
+            home.insert(window, here);
+            lastFocused.insert(here, window);
+            show(window);
         }
-        apply();
         changed();
         return;
     }
@@ -440,9 +491,20 @@ bool manages(HWND window) {
     const LONG_PTR style = GetWindowLongPtrW(window, GWL_EXSTYLE);
     if ((style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) || ((style & WS_EX_TOPMOST) && window != lifted))
         return false;
-    if (processOf(window) == GetCurrentProcessId() || isDesktop(window))
+    if ((processOf(window) == GetCurrentProcessId() && !GetPropW(window, kAppProperty)) || isDesktop(window))
         return false;
     return hidden.contains(window) || (IsWindowVisible(window) && !isCloaked(window));
+}
+
+void claim(HWND window) {
+    if (hidden.contains(window) || !manages(window))
+        return;
+    const auto known = home.find(window);
+    if (known == home.end())
+        home.insert(window, shownWorkspace);
+    // Not while switching, when those leaving are still to be seen.
+    else if (!onScreen(*known) && !transition::active() && !rearranging)
+        *known = shownWorkspace;
 }
 
 QList<HWND> windowsOn(int workspace) {
@@ -460,8 +522,9 @@ void start() {
         return;
     showHook = SetWinEventHook(EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, nullptr, &windowEvent, 0, 0,
         WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+    // Its own too: which of the shell's windows had the focus matters.
     focusHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, &windowEvent, 0, 0,
-        WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+        WINEVENT_OUTOFCONTEXT);
     focusguard::start([] { return topOf(special ? kSpecial : shownWorkspace); });
     adopt();
 }
@@ -473,6 +536,7 @@ void stop() {
         UnhookWinEvent(focusHook);
     showHook = focusHook = nullptr;
     focusguard::stop();
+    tiling::stop();
     transition::finish();
     putDown();
     for (const HWND window : hidden.keys())
@@ -599,7 +663,7 @@ void focusWindow(HWND window) {
         // The shell's own Settings window is not arranged into workspaces, but it
         // can still be minimised, and asking for the foreground does not undo that.
         if (IsIconic(window))
-            ShowWindowAsync(window, SW_RESTORE);
+            showState(window, SW_RESTORE);
         activate(window);
         return;
     }
@@ -618,7 +682,7 @@ void focusWindow(HWND window) {
         changed();
     }
     if (IsIconic(window))
-        ShowWindowAsync(window, SW_RESTORE);
+        showState(window, SW_RESTORE);
     focusLater(window);
 }
 
@@ -658,7 +722,7 @@ void snap(HWND window, int dx, int dy) {
     if (!manages(window) || !(GetWindowLongPtrW(window, GWL_STYLE) & WS_THICKFRAME))
         return;
     if (dy < 0) {
-        ShowWindowAsync(window, SW_MAXIMIZE);
+        showState(window, SW_MAXIMIZE);
         return;
     }
     MONITORINFO monitor{};
@@ -677,9 +741,17 @@ void snap(HWND window, int dx, int dy) {
         place(window, work.left + width / 5, work.top + height / 8, width * 3 / 5, height * 3 / 4);
 }
 
+void showState(HWND window, int command) {
+    if (ShowWindowAsync(window, command))
+        return;
+    // Access denied. The same asked as a system command gets through.
+    const WPARAM request = command == SW_MINIMIZE ? SC_MINIMIZE : command == SW_MAXIMIZE ? SC_MAXIMIZE : SC_RESTORE;
+    PostMessageW(window, WM_SYSCOMMAND, request, 0);
+}
+
 void toggleMaximize(HWND window) {
     if (manages(window) && (GetWindowLongPtrW(window, GWL_STYLE) & WS_MAXIMIZEBOX))
-        ShowWindowAsync(window, IsZoomed(window) ? SW_RESTORE : SW_MAXIMIZE);
+        showState(window, IsZoomed(window) ? SW_RESTORE : SW_MAXIMIZE);
 }
 
 void close(HWND window) {
@@ -690,7 +762,8 @@ void close(HWND window) {
     if (processOf(window) == GetCurrentProcessId() && (GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION) != WS_CAPTION)
         return;
     // Asks, as the close button would: unsaved work gets its prompt.
-    PostMessageW(window, WM_CLOSE, 0, 0);
+    if (!PostMessageW(window, WM_CLOSE, 0, 0))
+        PostMessageW(window, WM_SYSCOMMAND, SC_CLOSE, 0); // an administrator's window
 }
 
 void activate(HWND window) {

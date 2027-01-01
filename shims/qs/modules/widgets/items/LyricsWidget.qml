@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia.Config
 import Caelestia.Services
+import Vaelestia
 import qs.components
 import qs.services
 import qs.modules.widgets
@@ -133,11 +134,186 @@ WidgetBase {
 
     Connections {
         function onBeat(): void {
-            root.sync();
+            if (root.following)
+                root.sync();
+            if (root.rust)
+                root.tell();
         }
 
         target: WidgetStore
-        enabled: root.following
+        enabled: root.following || root.rust
+    }
+
+    // ── Rust Edition (Settings > Experiments) ────────────────────────────────
+    // The words are drawn by the other program: here they are only laid out and
+    // moved, in properties that show nothing, so Qt's window is left alone.
+    // Except while editing, and before there are words.
+    readonly property bool rust: RustEdition.lyrics && !editing && present
+
+    // Each line's height and how far down the sheet it starts, and where its
+    // rows are once it has been near enough to be seen.
+    property var laid: null
+    property var madeFor: ""
+    property int generation // of the laying out: pictures are named by it
+    readonly property real goal: {
+        const line = laid?.[Math.max(0, current)];
+        return line ? Math.round((height - line.height) / 2 - line.top) : 0;
+    }
+    property real scroll: goal
+
+    Behavior on scroll {
+        enabled: root.arrived
+
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
+
+    onScrollChanged: {
+        if (rust)
+            tell();
+    }
+    onRustChanged: rust ? tell() : drop()
+    onLinesChanged: laid = null
+    Component.onDestruction: RustEdition.remove(uid)
+
+    function drop(): void {
+        laid = null;
+        madeFor = "";
+        RustEdition.remove(uid);
+    }
+
+    function tell(): void {
+        const at = RustEdition.place(root);
+        if (!at) {
+            RustEdition.remove(uid);
+            return;
+        }
+        // Laid out again when anything it goes by changes.
+        const font = pen.font;
+        const stamp = [width, font.family, font.pixelSize, font.weight, font.italic, cfg.spacing * s, across, at.scale].join("/");
+        if (!laid || stamp !== madeFor) {
+            RustEdition.forget(uid);
+            madeFor = stamp;
+            ++generation;
+            let top = 0;
+            laid = lines.map(text => {
+                const height = Desktop.textRows(text || "♪", font, width, across, at.scale, false).height;
+                const line = {
+                    text: text || "♪",
+                    top,
+                    height: Math.ceil(height),
+                    rows: null
+                };
+                top += line.height + cfg.spacing * s;
+                return line;
+            });
+        }
+        const shapes = [RustEdition.clip(0, 0, width, height)];
+        const seen = [];
+        for (let i = 0; i < laid.length; ++i) {
+            const line = laid[i];
+            const top = line.top + scroll;
+            if (top + line.height < -line.height || top > height + line.height)
+                continue;
+            const state = moving.objectAt(i);
+            if (!state)
+                continue;
+            const now = i === current;
+            // In a height of one's own, a line the edge would cut through is
+            // not drawn.
+            const whole = roomH <= 0 || (top >= -2 && top + line.height <= height + 2);
+            const fade = now ? 1 : whole ? state.fade : 0;
+            if (fade <= 0.005)
+                continue;
+            if (!line.rows || line.rows.some(row => !RustEdition.holds(uid, row.name))) {
+                line.rows = Desktop.textRows(line.text, font, width, across, at.scale, true).rows.map((row, r) => {
+                    const name = `${generation}.${i}.${r}`;
+                    RustEdition.hold(uid, name, row.data);
+                    return {
+                        name,
+                        x: row.x,
+                        y: row.y,
+                        w: row.w,
+                        h: row.h,
+                        words: row.words
+                    };
+                });
+            }
+            // Smaller about the side it is set against.
+            const k = state.size;
+            const ox = cfg.align === "right" ? width : cfg.align === "center" ? width / 2 : 0;
+            const oy = top + line.height / 2;
+            const tint = now ? bright : other;
+            const colour = Qt.alpha(tint, tint.a * fade);
+            line.rows.forEach(row => {
+                seen.push(row.name);
+                const spans = now && cfg.sweep && line.text !== "♪" ? row.words.map(word => {
+                    const reach = progress * line.text.length + 1;
+                    const part = Math.max(0, Math.min(1, (reach - word[2]) / Math.max(1, word[3] - word[2])));
+                    return [(word[0] - row.x - 2) * k, (word[1] - row.x + 2) * k, 0.4 + 0.6 * part];
+                }) : [];
+                shapes.push(RustEdition.picture(row.name, ox + (row.x - ox) * k, oy + (top + row.y - oy) * k, row.w * k, row.h * k, colour, spans));
+            });
+        }
+        RustEdition.scene(uid, at, cfg.shadow && cfg.background !== "card", live, shapes);
+        // The pictures of lines gone from view are let go.
+        RustEdition.keep(uid, seen);
+    }
+
+    // The font the words have, for the other program's pictures of them.
+    WidgetText {
+        id: pen
+
+        visible: false
+        cfg: root.cfg
+        face: root.face
+        size: root.cfg.fontSize * root.s
+    }
+
+    // How big and how faint each line is, moving as Qt's lines do.
+    Instantiator {
+        id: moving
+
+        model: root.rust ? root.lines.length : 0
+
+        delegate: QtObject {
+            id: state
+
+            required property int index
+            readonly property bool now: index === root.current
+            readonly property int away: Math.abs(index - Math.max(0, root.current))
+            property real size: now ? 1 : 0.9
+            property real fade: now ? 1 : Math.max(0.12, 1 - Math.max(0, away - 1) * 0.28) * root.cfg.otherOpacity
+
+            Behavior on size {
+                Anim {
+                    type: Anim.FastSpatial
+                }
+            }
+
+            Behavior on fade {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+        }
+    }
+
+    // A line is clicked to play from it, where Qt has no line of its own there.
+    MouseArea {
+        anchors.fill: parent
+        visible: root.rust
+        enabled: !root.editing && (Players.active?.canSeek ?? false)
+        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: event => {
+            const p = Players.active;
+            const i = root.laid?.findIndex(line => event.y >= line.top + root.scroll && event.y < line.top + root.scroll + line.height) ?? -1;
+            if (p && i >= 0) {
+                p.position = Lyrics.timeForIndex(i) + root.delay;
+                root.position = Lyrics.timeForIndex(i);
+            }
+        }
     }
 
     Timer {
@@ -159,7 +335,7 @@ WidgetBase {
         id: view
 
         anchors.fill: parent
-        visible: root.present
+        visible: root.present && !root.rust
         clip: true
 
         Column {
@@ -186,7 +362,7 @@ WidgetBase {
             Repeater {
                 id: rows
 
-                model: root.lines
+                model: root.rust ? [] : root.lines
                 onItemAdded: root.built++
 
                 delegate: WidgetText {

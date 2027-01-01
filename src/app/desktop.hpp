@@ -4,9 +4,13 @@
 // takes the place of Windows' own on an empty piece of desktop; an icon under
 // the pointer, or Shift, keeps Windows'. See desktop.cpp.
 
+#include <qfont.h>
+#include <qlist.h>
 #include <qobject.h>
 #include <qpoint.h>
+#include <qquickitem.h>
 #include <qstring.h>
+#include <qvariant.h>
 
 #include <windows.h>
 
@@ -27,6 +31,21 @@ public:
     [[nodiscard]] Q_INVOKABLE bool covered(int x, int y) const;
     // Whether there is a Windows desktop underneath, with a menu of its own.
     [[nodiscard]] Q_INVOKABLE bool hasWindowsDesktop() const;
+    // Where `item` is, for the visualiser drawn by another program (rust/): its
+    // window's handle, how solid it is, and its four corners in pixels of the
+    // screen. Empty while it is not shown.
+    [[nodiscard]] Q_INVOKABLE QList<double> onScreen(QQuickItem* item) const;
+    // Text for that program, which draws none itself: laid out as Qt's own text
+    // is, each row of it a picture of how much each pixel is covered, `scale`
+    // pixels to a unit. `width` 0 keeps it on one row, as wide as it comes.
+    // Without `pictures`, only how much room it takes.
+    [[nodiscard]] Q_INVOKABLE QVariantMap textRows(
+        const QString& text, const QFont& font, qreal width, int align, qreal scale, bool pictures) const;
+
+    // Lets go of what editing the widgets or a panel left behind: pictures and
+    // caches Qt holds in case they are wanted again, and then every page not in
+    // use, which Windows keeps at hand for whoever asks first.
+    Q_INVOKABLE void giveBackMemory();
 
     // For the mouse hook: the menu was asked for at this point of the screen.
     void request(POINT point);

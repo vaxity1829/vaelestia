@@ -8,8 +8,16 @@
 #include "desktop.hpp"
 
 #include <qcoreapplication.h>
+#include <qglyphrun.h>
 #include <qguiapplication.h>
+#include <qimage.h>
+#include <qpainter.h>
+#include <qpainterpath.h>
+#include <qpixmapcache.h>
+#include <qquickwindow.h>
+#include <qrawfont.h>
 #include <qscreen.h>
+#include <qtextlayout.h>
 #include <qtimer.h>
 
 #include <dwmapi.h>
@@ -23,6 +31,7 @@
 #include <mutex>
 #include <thread>
 
+#include "wm/open.hpp"
 #include "wm/wm.hpp"
 
 namespace app {
@@ -287,10 +296,17 @@ void Desktop::showWindowsMenu() {
 }
 
 void Desktop::open(const QString& target, const QString& arguments) {
-    const QString folder = qEnvironmentVariable("USERPROFILE");
-    ShellExecuteW(nullptr, nullptr, reinterpret_cast<const wchar_t*>(target.utf16()),
-        arguments.isEmpty() ? nullptr : reinterpret_cast<const wchar_t*>(arguments.utf16()),
-        reinterpret_cast<const wchar_t*>(folder.utf16()), SW_SHOWNORMAL);
+    wm::open(target.toStdWString(), arguments.toStdWString(), qEnvironmentVariable("USERPROFILE").toStdWString());
+}
+
+void Desktop::giveBackMemory() {
+    QPixmapCache::clear();
+    for (QWindow* window : QGuiApplication::allWindows()) {
+        auto* quick = qobject_cast<QQuickWindow*>(window);
+        if (quick && quick->title().startsWith(QLatin1String("caelestia-widgets")))
+            quick->releaseResources();
+    }
+    SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
 }
 
 bool Desktop::covered(int x, int y) const {
@@ -330,6 +346,121 @@ bool Desktop::covered(int x, int y) const {
 
 bool Desktop::hasWindowsDesktop() const {
     return FindWindowW(L"Progman", nullptr) != nullptr;
+}
+
+QList<double> Desktop::onScreen(QQuickItem* item) const {
+    if (!item || !item->window() || !item->isVisible())
+        return {};
+    const QQuickWindow* window = item->window();
+    const HWND handle = reinterpret_cast<HWND>(window->winId());
+    POINT origin{};
+    if (!ClientToScreen(handle, &origin))
+        return {};
+    double opacity = 1;
+    for (const QQuickItem* at = item; at; at = at->parentItem())
+        opacity *= at->opacity();
+    const double ratio = window->effectiveDevicePixelRatio();
+    QList<double> found{ static_cast<double>(reinterpret_cast<quintptr>(handle)), opacity };
+    for (const QPointF& corner : { QPointF(0, 0), QPointF(item->width(), 0), QPointF(item->width(), item->height()),
+             QPointF(0, item->height()) }) {
+        const QPointF at = item->mapToScene(corner); // perspective and all
+        found << origin.x + at.x() * ratio << origin.y + at.y() * ratio;
+    }
+    return found;
+}
+
+QVariantMap Desktop::textRows(
+    const QString& text, const QFont& font, qreal width, int align, qreal scale, bool pictures) const {
+    scale = std::clamp(scale, 0.25, 6.0);
+    QFont face = font;
+    face.setHintingPreference(QFont::PreferNoHinting);
+    QTextLayout layout(text, face);
+    QTextOption option;
+    option.setWrapMode(width > 0 ? QTextOption::WrapAtWordBoundaryOrAnywhere : QTextOption::NoWrap);
+    layout.setTextOption(option);
+    layout.beginLayout();
+    qreal tall = 0;
+    for (;;) {
+        QTextLine line = layout.createLine();
+        if (!line.isValid())
+            break;
+        line.setLineWidth(width > 0 ? width : 100000);
+        line.setPosition(QPointF(0, tall));
+        tall += line.height();
+    }
+    layout.endLayout();
+
+    QVariantList rows;
+    qreal wide = 0;
+    for (int i = 0; i < layout.lineCount(); ++i) {
+        const QTextLine line = layout.lineAt(i);
+        const qreal used = line.naturalTextWidth();
+        wide = std::max(wide, used);
+        if (!pictures)
+            continue;
+        const qreal x = width <= 0                ? 0
+                        : (align & Qt::AlignRight) ? width - used
+                        : (align & Qt::AlignHCenter) ? (width - used) / 2
+                                                     : 0;
+        // Room round it for what reaches out: slanted letters, accents.
+        const qreal pad = std::ceil(line.height() * 0.2);
+        const int w = std::clamp(static_cast<int>(std::ceil((used + 2 * pad) * scale)), 1, 4096);
+        const int h = std::clamp(static_cast<int>(std::ceil((line.height() + 2 * pad) * scale)), 1, 4096);
+        QImage image(w, h, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        {
+            QPainter painter(&image);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.scale(scale, scale);
+            painter.translate(pad, pad - line.y());
+            const QList<QGlyphRun> runs = line.glyphRuns();
+            for (const QGlyphRun& run : runs) {
+                const QRawFont raw = run.rawFont();
+                const QList<quint32> glyphs = run.glyphIndexes();
+                const QList<QPointF> places = run.positions();
+                for (qsizetype g = 0; g < glyphs.size() && g < places.size(); ++g) {
+                    // Outlines that overlap must not cut holes in each other.
+                    QPainterPath path = raw.pathForGlyph(glyphs.at(g));
+                    path.setFillRule(Qt::WindingFill);
+                    painter.fillPath(path.translated(places.at(g)), Qt::white);
+                }
+            }
+        }
+        QByteArray cover(static_cast<qsizetype>(w) * h, Qt::Uninitialized);
+        for (int y = 0; y < h; ++y) {
+            const QRgb* from = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+            char* to = cover.data() + static_cast<qsizetype>(y) * w;
+            for (int at = 0; at < w; ++at)
+                to[at] = static_cast<char>(qAlpha(from[at]));
+        }
+
+        // Where each word starts and ends, for words lit as they are sung.
+        QVariantList words;
+        const int end = line.textStart() + line.textLength();
+        for (int from = line.textStart(); from < end;) {
+            while (from < end && text.at(from).isSpace())
+                ++from;
+            int to = from;
+            while (to < end && !text.at(to).isSpace())
+                ++to;
+            if (to > from) {
+                const qreal a = line.cursorToX(from);
+                const qreal b = line.cursorToX(to);
+                words << QVariant(QVariantList{ x + std::min(a, b), x + std::max(a, b), from, to });
+            }
+            from = to;
+        }
+        rows << QVariantMap{
+            { QStringLiteral("x"), x - pad },
+            { QStringLiteral("y"), line.y() - pad },
+            { QStringLiteral("w"), w / scale },
+            { QStringLiteral("h"), h / scale },
+            { QStringLiteral("data"),
+                QStringLiteral("%1 %2 %3").arg(w).arg(h).arg(QString::fromLatin1(cover.toBase64())) },
+            { QStringLiteral("words"), words },
+        };
+    }
+    return { { QStringLiteral("width"), wide }, { QStringLiteral("height"), tall }, { QStringLiteral("rows"), rows } };
 }
 
 } // namespace app

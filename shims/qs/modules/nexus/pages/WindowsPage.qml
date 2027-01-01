@@ -29,6 +29,13 @@ PageBase {
 
         ToggleRow {
             first: true
+            text: Tr.tr("Tile windows like Hyprland")
+            subtext: Tr.tr("Windows share the screen and the focus follows the pointer. Win+Alt+Space floats one")
+            checked: root.options.tiling ?? false
+            onToggled: WinShell.set("tiling", checked)
+        }
+
+        ToggleRow {
             text: Tr.tr("Round window corners")
             subtext: Tr.tr("As round as the shell's own. Windows asks for permission the first time")
             checked: root.options.roundCorners ?? false

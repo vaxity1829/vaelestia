@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(caelestia-windows VERSION 1.3.0 LANGUAGES CXX)
+project(caelestia-windows VERSION 1.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -264,7 +264,7 @@ qt_add_shaders(m3shapes "m3shapes_shaders"
 # Hyprland-style workspaces and window actions, shared by the shell and its
 # Quickshell.Hyprland stand-in.
 add_library(caelestia-wm STATIC src/wm/wm.cpp src/wm/transition.cpp src/wm/focusguard.cpp src/wm/cloak.cpp
-    src/wm/handover.cpp src/wm/scheme.cpp)
+    src/wm/handover.cpp src/wm/scheme.cpp src/wm/tiling.cpp src/wm/animator.cpp)
 target_include_directories(caelestia-wm PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(caelestia-wm PUBLIC Qt6::Core user32 gdi32 dwmapi advapi32 ole32 shcore)
 target_compile_definitions(caelestia-wm PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -325,7 +325,7 @@ caelestia_module(quickshell-hyprland
         src/quickshell/hyprland/hyprland.cpp
         src/quickshell/hyprland/globalshortcut.hpp
         src/quickshell/hyprland/globalshortcut.cpp
-    LIBRARIES Qt6::Core Qt6::Gui Qt6::Qml caelestia-wm user32 gdi32 dwmapi ole32 shell32 advapi32
+    LIBRARIES Qt6::Core Qt6::Gui Qt6::Qml caelestia-wm user32 gdi32 dwmapi ole32 shell32 advapi32 version
 )
 
 # Quickshell.Services.* and Quickshell.Bluetooth: one module per upstream import.
@@ -747,6 +747,23 @@ target_link_libraries(caelestia-tool-host PRIVATE shell32 ole32 advapi32 user32)
 target_sources(caelestia-tool-host PRIVATE src/wm/cloak.cpp) # to bring cloaked windows back
 target_link_libraries(caelestia-tool-focus PRIVATE user32)
 set_target_properties(caelestia-tool-host PROPERTIES OUTPUT_NAME vaelestia-host)
+
+# Rust Edition (rust/): built where Rust is installed; without it the shell is
+# the same and the switch in Settings > Experiments finds nothing to start.
+find_program(CARGO cargo HINTS "$ENV{USERPROFILE}/.cargo/bin")
+if(CARGO)
+    # cargo knows what is out of date; it reads rust/.cargo from its own folder.
+    add_custom_target(vaelestia-visualiser
+        COMMAND "${CARGO}" build --release --locked --target-dir "${CMAKE_BINARY_DIR}/rust"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_BINARY_DIR}/rust/release/vaelestia-visualiser.exe" "${CMAKE_BINARY_DIR}/vaelestia-visualiser.exe"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/rust"
+        VERBATIM
+    )
+    add_dependencies(caelestia-shell vaelestia-visualiser)
+else()
+    message(STATUS "Cargo not found: building without Rust Edition")
+endif()
 
 # Window corners as round as the shell's (src/corners/): the library that goes
 # into dwm.exe, and the program that puts it there as an administrator. Both

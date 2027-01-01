@@ -14,10 +14,14 @@
 #include <algorithm>
 #include <thread>
 #include <windows.h>
+#include <appmodel.h>
 #include <dwmapi.h>
+#include <propkey.h>
+#include <propsys.h>
 #include <shellapi.h>
 
 #include "wm/handover.hpp"
+#include "wm/tiling.hpp"
 #include "wm/wm.hpp"
 
 Q_LOGGING_CATEGORY(lcHyprShim, "caelestia.hyprland")
@@ -119,6 +123,88 @@ QString programOf(HWND window) {
     const bool found = QueryFullProcessImageNameW(handle, 0, path, &size) != FALSE;
     CloseHandle(handle);
     return found ? QDir::fromNativeSeparators(QString::fromWCharArray(path, static_cast<qsizetype>(size))) : QString();
+}
+
+// The name an app goes by in the apps folder, where it has one: a packaged app's
+// window is otherwise only its frame's host program.
+QString appIdOf(HWND window) {
+    QString id;
+    IPropertyStore* store = nullptr;
+    if (SUCCEEDED(SHGetPropertyStoreForWindow(window, IID_PPV_ARGS(&store)))) {
+        PROPVARIANT value;
+        PropVariantInit(&value);
+        if (SUCCEEDED(store->GetValue(PKEY_AppUserModel_ID, &value)) && value.vt == VT_LPWSTR && value.pwszVal)
+            id = QString::fromWCharArray(value.pwszVal);
+        PropVariantClear(&value);
+        store->Release();
+    }
+    if (!id.isEmpty())
+        return id;
+    DWORD process = 0;
+    GetWindowThreadProcessId(window, &process);
+    if (const HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process)) {
+        wchar_t name[APPLICATION_USER_MODEL_ID_MAX_LENGTH]{};
+        UINT32 length = ARRAYSIZE(name);
+        if (GetApplicationUserModelId(handle, &length, name) == ERROR_SUCCESS)
+            id = QString::fromWCharArray(name);
+        CloseHandle(handle);
+    }
+    return id;
+}
+
+// The program's own description of itself ("Google Chrome"), or its file's name.
+QString appNameOf(const QString& exe) {
+    const std::wstring path = QDir::toNativeSeparators(exe).toStdWString();
+    DWORD ignored = 0;
+    if (const DWORD size = GetFileVersionInfoSizeW(path.c_str(), &ignored)) {
+        QByteArray data(static_cast<qsizetype>(size), 0);
+        struct Translation {
+            WORD language;
+            WORD page;
+        }* translation = nullptr;
+        UINT length = 0;
+        if (GetFileVersionInfoW(path.c_str(), 0, size, data.data())
+            && VerQueryValueW(data.constData(), L"\\VarFileInfo\\Translation", reinterpret_cast<void**>(&translation),
+                &length)
+            && length >= sizeof(Translation)) {
+            const QString key = u"\\StringFileInfo\\%1%2\\FileDescription"_s.arg(translation->language, 4, 16, QChar(u'0'))
+                                    .arg(translation->page, 4, 16, QChar(u'0'));
+            wchar_t* text = nullptr;
+            if (VerQueryValueW(data.constData(), reinterpret_cast<const wchar_t*>(key.utf16()),
+                    reinterpret_cast<void**>(&text), &length)
+                && length > 1) {
+                const QString name = QString::fromWCharArray(text).trimmed();
+                if (!name.isEmpty())
+                    return name;
+            }
+        }
+    }
+    QString name = exe.section(u'/', -1);
+    if (name.endsWith(u".exe"_s, Qt::CaseInsensitive))
+        name.chop(4);
+    if (!name.isEmpty())
+        name[0] = name.at(0).toUpper();
+    return name;
+}
+
+bool openItem(const QString& item) {
+    const std::wstring file = item.toStdWString();
+    SHELLEXECUTEINFOW info{};
+    info.cbSize = sizeof(info);
+    info.fMask = SEE_MASK_FLAG_NO_UI;
+    info.lpFile = file.c_str();
+    info.nShow = SW_SHOWNORMAL;
+    return ShellExecuteExW(&info) != FALSE;
+}
+
+HWND windowAt(const QString& address) {
+    return reinterpret_cast<HWND>(static_cast<quintptr>(address.toULongLong(nullptr, 16)));
+}
+
+// Windows of one app, for closing them together.
+QString appKeyOf(HWND window) {
+    const QString id = appIdOf(window);
+    return id.isEmpty() ? programOf(window) : id;
 }
 
 QVariantMap workspaceMap(HyprlandWorkspace* workspace) {
@@ -456,7 +542,7 @@ void Hyprland::dispatch(const QString& request) {
         if (match.captured(1) == u"closewindow")
             wm::close(target);
         else if (match.captured(1) == u"minimizewindow")
-            ShowWindowAsync(target, SW_MINIMIZE);
+            wm::showState(target, SW_MINIMIZE);
         else
             wm::focusWindow(target);
         return;
@@ -488,6 +574,65 @@ void Hyprland::dispatch(const QString& request) {
         qCDebug(lcHyprShim) << "dispatch ignored:" << request;
     }
 }
+QVariantMap Hyprland::describeWindow(const QString& address) const {
+    const HWND window = windowAt(address);
+    if (!m_toplevelByWindow.contains(reinterpret_cast<quintptr>(window)) || !IsWindow(window))
+        return {};
+    DWORD process = 0;
+    GetWindowThreadProcessId(window, &process);
+    const bool own = process == GetCurrentProcessId();
+    const QString exe = programOf(window);
+    const bool hosted = exe.endsWith(u"/ApplicationFrameHost.exe"_s, Qt::CaseInsensitive);
+    const QString key = appKeyOf(window);
+    int count = 0;
+    for (auto it = m_toplevelByWindow.cbegin(); it != m_toplevelByWindow.cend(); ++it)
+        count += appKeyOf(reinterpret_cast<HWND>(it.key())) == key ? 1 : 0;
+
+    QVariantMap map;
+    // A packaged app's frame belongs to a host program: its title says more.
+    map.insert(u"appName"_s, own ? u"Vaelestia"_s : hosted || exe.isEmpty() ? windowText(window) : appNameOf(exe));
+    map.insert(u"canLaunch"_s, !own && (!exe.isEmpty()));
+    map.insert(u"canReveal"_s, !own && !exe.isEmpty() && !hosted && !exe.contains(u"/WindowsApps/"_s, Qt::CaseInsensitive));
+    map.insert(u"canMaximize"_s, (GetWindowLongPtrW(window, GWL_STYLE) & WS_MAXIMIZEBOX) != 0);
+    map.insert(u"maximized"_s, IsZoomed(window) != FALSE);
+    map.insert(u"tiled"_s, wm::tiling::tiled(window));
+    map.insert(u"floating"_s, wm::tiling::floats(window));
+    map.insert(u"count"_s, count);
+    return map;
+}
+
+void Hyprland::windowAction(const QString& address, const QString& action, int argument) {
+    const HWND window = windowAt(address);
+    if (!m_toplevelByWindow.contains(reinterpret_cast<quintptr>(window)) || !IsWindow(window))
+        return;
+    if (action == u"new"_s) {
+        // By its name in the apps folder where it has one, else by its file.
+        const QString id = appIdOf(window);
+        // File Explorer's entry there only brings an open window forward.
+        if (id.isEmpty() || id == u"Microsoft.Windows.Explorer"_s || !openItem(u"shell:AppsFolder\\"_s + id))
+            openItem(QDir::toNativeSeparators(programOf(window)));
+    } else if (action == u"reveal"_s) {
+        const std::wstring select = u"/select,\"%1\""_s.arg(QDir::toNativeSeparators(programOf(window))).toStdWString();
+        ShellExecuteW(nullptr, nullptr, L"explorer.exe", select.c_str(), nullptr, SW_SHOWNORMAL);
+    } else if (action == u"maximize"_s) {
+        if (IsIconic(window))
+            wm::focusWindow(window);
+        wm::toggleMaximize(window);
+    } else if (action == u"float"_s) {
+        wm::tiling::toggleFloating(window);
+    } else if (action == u"workspace"_s) {
+        wm::moveToWorkspace(window, argument);
+    } else if (action == u"closeall"_s) {
+        const QString key = appKeyOf(window);
+        const QList<quintptr> all = m_toplevelByWindow.keys();
+        for (const quintptr other : all) {
+            if (appKeyOf(reinterpret_cast<HWND>(other)) == key)
+                wm::close(reinterpret_cast<HWND>(other));
+        }
+    }
+    pollSoon();
+}
+
 void Hyprland::refreshToplevels() {
     rebuild();
 }

@@ -31,6 +31,9 @@ foreach ($file in 'vaelestia-shell.exe', 'nmcli.exe', 'caelestia.exe', 'ddcutil.
     'vaelestia-corners.exe', 'vaelestia-corners-hook.dll') {
     Copy-Item (Join-Path $build $file) $dist
 }
+# Rust Edition, where Rust was there to build it.
+$rust = Join-Path $build 'vaelestia-visualiser.exe'
+if (Test-Path $rust) { Copy-Item $rust $dist }
 Copy-Item (Join-Path $build 'assets') $dist -Recurse
 
 & "$QtPrefix\bin\windeployqt.exe" --release --no-translations --compiler-runtime `

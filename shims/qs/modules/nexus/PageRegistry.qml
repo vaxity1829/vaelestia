@@ -49,7 +49,7 @@ QtObject {
         {
             label: Tr.tr("Windows"),
             icon: "grid_view",
-            description: Tr.tr("Shortcuts, replacing Explorer"),
+            description: Tr.tr("Tiling, shortcuts, replacing Explorer"),
             category: "shell"
         },
         {
@@ -80,6 +80,12 @@ QtObject {
             label: Tr.tr("Language & region"),
             icon: "globe",
             description: Tr.tr("UI language, weather location, display units"),
+            category: "shell"
+        },
+        {
+            label: Tr.tr("Experiments"),
+            icon: "science",
+            description: Tr.tr("Rust Edition"),
             category: "shell"
         },
 

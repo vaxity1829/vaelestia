@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Caelestia.Config
 import Caelestia.Services
+import Vaelestia
 import qs.services
 import qs.modules.widgets
 
@@ -24,19 +26,49 @@ WidgetBase {
     // smoothly already, and an animation each would draw at the screen's rate.
     property var values: []
 
+    // Rust Edition draws the bars instead (Settings > Experiments), except while
+    // editing, where they are dragged about and drawn here.
+    readonly property bool rust: RustEdition.visualiser && !editing
+
+    // Tells it where the bars go and how they look.
+    function tell(): void {
+        const at = Desktop.onScreen(root);
+        if (!at.length) {
+            RustEdition.remove(uid);
+            return;
+        }
+        const corners = at.slice(2).map(v => v.toFixed(1)).join(" ");
+        const shadow = cfg.shadow && cfg.background !== "card";
+        RustEdition.put(uid, "w", [at[0], corners, width, height, count, gap, barWidth, 4 * s, +cfg.mirror, String(accent), +shadow, at[1].toFixed(3), +live, GlobalConfig.services.visualiserBars].join(" "));
+    }
+
+    onRustChanged: rust ? tell() : RustEdition.remove(uid)
+    Component.onDestruction: {
+        if (rust)
+            RustEdition.remove(uid);
+    }
+
     Connections {
         function onBeat(): void {
-            root.values = Audio.cava.values;
+            if (root.rust)
+                root.tell();
+            else
+                root.values = Audio.cava.values;
         }
 
         target: WidgetStore
-        enabled: root.live
+        enabled: root.live || root.rust
+    }
+
+    onLiveChanged: {
+        if (rust)
+            tell();
     }
 
     Loader {
         id: listening
 
-        active: root.live
+        active: root.live && !root.rust
 
         sourceComponent: Item {
             ServiceRef {
@@ -46,7 +78,7 @@ WidgetBase {
     }
 
     Repeater {
-        model: root.count
+        model: root.rust ? 0 : root.count
 
         Rectangle {
             id: bar

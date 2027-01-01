@@ -27,7 +27,7 @@ namespace wm::transition {
 
 namespace {
 
-constexpr int kDuration = 420;
+constexpr int kDuration = 500; // Caelestia's workspaces animation
 constexpr int kSettle = 30;    // for windows just shown to draw themselves
 constexpr int kMaxWait = 2000; // for busy programs to show or hide theirs
 constexpr wchar_t kClass[] = L"VaelestiaTransition";
@@ -237,9 +237,9 @@ void run(Slide* current) {
     DwmFlush();
     SetEvent(current->shown);
 
-    // Leaves gently and settles slowly, so the eye can follow it.
+    // Caelestia's "standard" curve.
     QEasingCurve curve(QEasingCurve::BezierSpline);
-    curve.addCubicBezierSegment(QPointF(0.25, 0.1), QPointF(0.1, 1.0), QPointF(1.0, 1.0));
+    curve.addCubicBezierSegment(QPointF(0.2, 0.0), QPointF(0.0, 1.0), QPointF(1.0, 1.0));
     const auto began = std::chrono::steady_clock::now();
     while (WaitForSingleObject(current->hurry, 0) != WAIT_OBJECT_0) {
         const double elapsed

@@ -23,6 +23,10 @@ inline constexpr int kSpecial = 0; // Hyprland's special (scratchpad) workspace
 // How far below the screen a window that must stay shown is moved.
 inline constexpr int kParkDistance = 20000;
 inline constexpr int kWorkspaces = 10;
+// On the shell's own windows that are apps (Settings, a file dialog): they
+// belong to a workspace like any other. Those with the second stay floating.
+inline constexpr wchar_t kAppProperty[] = L"VaelestiaApp";
+inline constexpr wchar_t kFloatProperty[] = L"VaelestiaFloat";
 
 void start();
 // Shows every hidden window again and stops watching.
@@ -36,8 +40,12 @@ void onChanged(std::function<void()> changed);
 // Windows hidden because their workspace is not showing.
 [[nodiscard]] QList<HWND> hiddenWindows();
 // Whether a window belongs to a workspace: an ordinary top-level window of
-// another program, shown or hidden by us.
+// another program, or an app window of the shell's, shown or hidden by us.
 [[nodiscard]] bool manages(HWND window);
+// A window that is on screen, and was not put out of sight by us, is on the
+// workspace being shown, wherever it was last: a program closed to the tray, or
+// a Store app whose frame outlived it, comes up where the user is.
+void claim(HWND window);
 // The windows on a workspace, front first.
 [[nodiscard]] QList<HWND> windowsOn(int workspace);
 
@@ -59,6 +67,9 @@ void focusDirection(int dx, int dy);
 // Left or right half; up maximises; down restores, then centres.
 void snap(HWND window, int dx, int dy);
 void toggleMaximize(HWND window);
+// SW_MINIMIZE, SW_MAXIMIZE or SW_RESTORE, for an administrator's window too
+// (Task Manager), which Windows lets no ordinary program show or hide directly.
+void showState(HWND window, int command);
 void close(HWND window);
 // Takes the foreground although the request did not come from the focused app.
 void activate(HWND window);

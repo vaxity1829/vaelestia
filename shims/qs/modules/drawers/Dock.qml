@@ -12,7 +12,8 @@ import qs.services
 
 // The mini taskbar. It rises from the bottom edge while the pointer is there
 // (or stays up) and lists the windows of the workspace: click to bring one up,
-// click the one in use to minimise it, middle click to close it. It shows
+// click the one in use to minimise it, middle click to close it, right click
+// for more (DockMenu.qml). It shows
 // itself for a moment when a window is minimised. Its settings are on the
 // Settings page of the same name. It can lead with a button that opens the
 // launcher. Without that, a workspace with no windows has nothing to list, and
@@ -65,12 +66,25 @@ Item {
     // Not over a fullscreen app, which it would cover.
     readonly property bool pinned: alwaysVisible && !fullscreen
     property bool wanted
-    property real offsetScale: (wanted || pinned) && allowed ? 0 : 1
+    property real offsetScale: (wanted || pinned || menu.shown) && allowed ? 0 : 1
+    // The right-click menu, for the window's input mask: it stands above the bar.
+    readonly property bool menuOpen: menu.shown
+    readonly property rect menuRect: Qt.rect(menu.x, menu.y, menu.width, menu.height)
 
     // Which windows are minimised, to notice one going down. Switching workspace
     // changes the list without any window having done so.
     readonly property string minimizedState: windows.map(w => `${w.lastIpcObject.address}:${w.lastIpcObject.hidden ? 1 : 0}`).join(" ")
     property string previousState
+
+    function closeMenu(): void {
+        menu.shown = false;
+        if (!hovered)
+            wanted = false;
+    }
+
+    // Its window closed by other means.
+    onWindowsChanged: if (menu.shown && !windows.includes(menu.target))
+        closeMenu()
 
     // As on a Mac: the icon under the pointer is largest, its neighbours less
     // so. Worked out from where each rests, so that growing does not move the
@@ -102,8 +116,10 @@ Item {
         }
     }
     // Stays down after the launcher closes, until the pointer comes back.
-    onAllowedChanged: if (!allowed)
-        wanted = false
+    onAllowedChanged: if (!allowed) {
+        menu.shown = false;
+        wanted = false;
+    }
     // Minimising a fullscreen window ends fullscreen as well.
     onFullscreenChanged: if (!peek.running)
         wanted = false
@@ -271,11 +287,19 @@ Item {
                 readonly property real zoomed: root.scaleOf(root.first + index)
 
                 function press(button: int): void {
+                    if (button === Qt.RightButton) {
+                        root.wanted = true;
+                        menu.middle = entry.mapToItem(root, entry.width / 2, 0).x;
+                        menu.open(entry.modelData);
+                        return;
+                    }
+                    root.closeMenu();
                     const action = button === Qt.MiddleButton ? "closewindow" : entry.current ? "minimizewindow" : "focuswindow";
                     Hypr.dispatch(`${action} address:${entry.modelData.lastIpcObject.address}`);
                 }
 
-                anchors.bottom: parent.bottom
+                // None for a moment, as the row is rebuilt.
+                anchors.bottom: parent ? parent.bottom : undefined
                 width: root.entrySize * zoomed
                 height: width
                 radius: Tokens.rounding.medium * zoomed
@@ -293,7 +317,7 @@ Item {
                     id: area
 
                     anchors.fill: parent
-                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: event => entry.press(event.button)
                 }
@@ -305,7 +329,7 @@ Item {
                     anchors.right: parent.right
                     anchors.top: parent.bottom
                     height: Tokens.padding.small + root.edge
-                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: event => entry.press(event.button)
                 }
@@ -352,6 +376,17 @@ Item {
                 }
             }
         }
+    }
+
+    DockMenu {
+        id: menu
+
+        // Over the icon it was asked of, kept on the screen.
+        property real middle
+
+        x: Math.max(Tokens.padding.small - root.x, Math.min(root.parent.width - root.x - width - Tokens.padding.small, middle - width / 2))
+        y: -height - Tokens.spacing.medium
+        onDone: root.closeMenu()
     }
 
     // The bar, what stands above it while magnified, and what lies under it down

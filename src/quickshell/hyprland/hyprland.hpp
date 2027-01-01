@@ -186,6 +186,9 @@ public:
 
     // Runs a Hyprland dispatcher request: workspaces and windows.
     Q_INVOKABLE void dispatch(const QString& request);
+    // For the mini taskbar's menu: what can be asked of a window, and the asking.
+    Q_INVOKABLE [[nodiscard]] QVariantMap describeWindow(const QString& address) const;
+    Q_INVOKABLE void windowAction(const QString& address, const QString& action, int argument = 0);
     // State is kept current by polling; these exist for upstream's event handler.
     Q_INVOKABLE void refreshToplevels();
     Q_INVOKABLE void refreshWorkspaces();

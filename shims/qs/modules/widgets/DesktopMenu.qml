@@ -123,6 +123,9 @@ StyledWindow {
     anchors.left: true
     anchors.right: true
 
+    // Made with the menu already wanted (see Widgets.qml).
+    Component.onCompleted: lingering = menu !== null
+
     onMenuChanged: {
         closing.stop();
         sub = "";

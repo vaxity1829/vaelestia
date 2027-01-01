@@ -26,6 +26,8 @@
 #include <winrt/Windows.UI.Notifications.Management.h>
 #include <winrt/Windows.UI.Notifications.h>
 
+#include "wm/open.hpp"
+
 Q_LOGGING_CATEGORY(lcNotifShim, "caelestia.notifications.shim")
 
 namespace qs::services::shim {
@@ -204,12 +206,11 @@ void NotificationAction::invoke() {
         if (!capture.isEmpty()) {
             const std::wstring file = QDir::toNativeSeparators(capture).toStdWString();
             if (!openIn(m_identifier, file)) // a recording: in the player
-                ShellExecuteW(nullptr, nullptr, file.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+                wm::open(file);
             return;
         }
     }
-    const std::wstring target = (u"shell:AppsFolder\\"_s + m_identifier).toStdWString();
-    ShellExecuteW(nullptr, nullptr, target.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    wm::open((u"shell:AppsFolder\\"_s + m_identifier).toStdWString());
 }
 
 // ── Notification ─────────────────────────────────────────────────────────────

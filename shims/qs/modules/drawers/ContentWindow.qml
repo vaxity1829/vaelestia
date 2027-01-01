@@ -28,7 +28,7 @@ StyledWindow {
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
     readonly property bool hasSpecialWorkspace: (monitor?.lastIpcObject.specialWorkspace?.name.length ?? 0) > 0
     readonly property bool hasFullscreenOnNormalWs: monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false
-    readonly property bool hasFullscreen: {
+    readonly property bool appFullscreen: {
         if (hasSpecialWorkspace) {
             const specialName = monitor?.lastIpcObject.specialWorkspace?.name;
             if (!specialName)
@@ -38,6 +38,9 @@ StyledWindow {
         }
         return hasFullscreenOnNormalWs;
     }
+    // A fullscreen app hides the shell, until the launcher is called up over it:
+    // the frame and the bar come back along with it.
+    readonly property bool hasFullscreen: appFullscreen && !screenState.launcher
 
     property real fsTransitionProg: hasFullscreen ? 1 : 0
     readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
@@ -64,17 +67,24 @@ StyledWindow {
 
     // A volume or brightness pop-up has to show over a fullscreen app, even one
     // that pins itself above everything.
+    // So does the launcher.
     Connections {
         function onOsdChanged(): void {
             if (root.screenState.osd && root.hasFullscreen)
                 root.stackOnTop();
         }
 
+        function onLauncherChanged(): void {
+            if (root.screenState.launcher && root.appFullscreen)
+                root.stackOnTop();
+        }
+
         target: root.screenState
     }
 
+    // An app going fullscreen (or leaving it) closes the launcher.
+    onAppFullscreenChanged: screenState.launcher = false
     onHasFullscreenChanged: {
-        screenState.launcher = false;
         screenState.session = false;
         screenState.dashboard = false;
         panels.popouts.close();
@@ -82,7 +92,7 @@ StyledWindow {
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (appFullscreen && screenState.launcher) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: screenState.launcher || screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: hasFullscreen ? emptyRegion : regions
@@ -138,6 +148,14 @@ StyledWindow {
             width: dock.width + 24
             height: dock.offsetScale < 1 ? dock.height * (1 - dock.offsetScale) + dock.overflow + 12 : 0
         }
+
+        // Its right-click menu.
+        Region {
+            x: dock.x + dock.menuRect.x + bar.implicitWidth
+            y: dock.y + dock.menuRect.y + root.borderThickness
+            width: dock.menuOpen ? dock.menuRect.width : 0
+            height: dock.menuOpen ? dock.menuRect.height + 16 : 0
+        }
     }
 
     Regions {
@@ -153,6 +171,14 @@ StyledWindow {
             y: root.height - height
             width: dock.width + 24
             height: dock.offsetScale < 1 ? dock.height * (1 - dock.offsetScale) + dock.overflow + root.borderThickness + 12 : 0
+            intersection: Intersection.Subtract
+        }
+
+        Region {
+            x: dock.x + dock.menuRect.x + bar.implicitWidth
+            y: dock.y + dock.menuRect.y + root.borderThickness
+            width: dock.menuOpen ? dock.menuRect.width : 0
+            height: dock.menuOpen ? dock.menuRect.height + 16 : 0
             intersection: Intersection.Subtract
         }
     }
@@ -206,6 +232,8 @@ StyledWindow {
                 return true;
             if (panels.popouts.currentName.startsWith("traymenu") && (panels.popouts.current as StackView)?.depth > 1)
                 return true;
+            if (dock.menuOpen)
+                return true;
             return false;
         }
         windows: [root]
@@ -216,6 +244,7 @@ StyledWindow {
             root.screenState.dashboard = false;
             panels.popouts.hasCurrent = false;
             bar.closeTray();
+            dock.closeMenu();
         }
     }
 

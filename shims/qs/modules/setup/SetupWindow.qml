@@ -328,6 +328,13 @@ Window {
                     spacing: 0
 
                     Toggle {
+                        name: "tiling"
+                        icon: "view_quilt"
+                        title: "Tile windows like Hyprland"
+                        detail: "Windows share the screen. The focus follows the pointer"
+                    }
+
+                    Toggle {
                         name: "roundCorners"
                         icon: "rounded_corner"
                         title: "Round window corners"

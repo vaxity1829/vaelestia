@@ -13,6 +13,9 @@ import Vaelestia
 Singleton {
     id: root
 
+    // How many Settings windows are up.
+    property int open
+
     function create(parent: Item, props: var): void {
         nexusComp.createObject(parent ?? dummy, props);
     }
@@ -27,6 +30,7 @@ Singleton {
         FloatingWindow {
             id: win
 
+            tiled: true
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false
 
@@ -40,6 +44,9 @@ Singleton {
                 if (!visible)
                     destroy();
             }
+            Component.onCompleted: root.open++
+            Component.onDestruction: if (root)
+                root.open--
 
             implicitWidth: nexus.implicitWidth
             implicitHeight: nexus.implicitHeight

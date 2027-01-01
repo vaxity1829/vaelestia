@@ -222,6 +222,16 @@ QtObject {
                 }
             }
         },
+        Component {
+            // Experiments
+            StackPage {
+                Component {
+                    ExperimentsPage {
+                        resetGroup: "experiments"
+                    }
+                }
+            }
+        },
 
         // About
         Component {
