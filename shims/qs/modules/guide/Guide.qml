@@ -31,13 +31,18 @@ Singleton {
     readonly property var options: WinShell.options
     readonly property bool winKey: options.windowsKeyOpensLauncher ?? true
     readonly property string prefix: GlobalConfig.launcher.actionPrefix
+    // Whether pushing to the bottom edge of an empty workspace opens the
+    // launcher: it is the mini taskbar that does that.
+    readonly property bool edgeLaunches: options.dockEnabled ?? true
+    // What the mouse does for each is `mouse`, shown first; `keys` is the other
+    // way to the same place.
     readonly property var steps: [
         {
             id: "welcome",
             icon: "waving_hand",
             label: "Welcome",
             title: "Welcome to Vaelestia",
-            body: "The Caelestia shell, made for Windows. This guide shows where everything is and lets you try each part as you go. It takes a couple of minutes, and you can skip it whenever you like.",
+            body: "The Caelestia shell, made for Windows. Everything in it opens with the mouse: each picture shows the move, and you can try it as you go. It takes a couple of minutes, and you can skip it whenever you like.",
             keys: []
         },
         {
@@ -45,14 +50,18 @@ Singleton {
             icon: "apps",
             label: "Launcher",
             title: "Open anything",
-            body: `Tap the ${winKey ? "Windows key" : "keys below"} and start typing to find an app. Type ${prefix} for actions such as colours, wallpapers and sleep. The logo at the top of the bar opens it too.`,
+            body: `Click the logo at the top of the bar, then click an app or just start typing. Type ${prefix} for actions such as colours, wallpapers and sleep.${edgeLaunches ? " On an empty workspace, pushing the pointer to the bottom edge opens it too." : ""}`,
+            mouse: [{
+                    icon: "left_click",
+                    text: "Click the logo on the bar"
+                }],
             keys: [{
                     caps: winKey ? ["Win"] : ["Ctrl", "Alt", "A"],
                     text: "Launcher"
                 }],
             fold: ["launcher"],
             done: ["launcher"],
-            coach: winKey ? "Tap the Windows key." : "Press Ctrl + Alt + A.",
+            coach: "Click the logo at the top of the bar.",
             show: [{
                     what: "launcher",
                     icon: "apps",
@@ -64,14 +73,18 @@ Singleton {
             icon: "dashboard",
             label: "Dashboard",
             title: "Your day at a glance",
-            body: "Weather, calendar, what is playing and how busy the PC is. Rest the pointer on the middle of the top edge, or use the keys.",
+            body: "Weather, calendar, what is playing and how busy the PC is. Push the pointer to the middle of the top edge and it drops down; move away and it goes.",
+            mouse: [{
+                    icon: "vertical_align_top",
+                    text: "Push to the top edge"
+                }],
             keys: [{
                     caps: ["Ctrl", "Alt", "D"],
                     text: "Dashboard"
                 }],
             fold: ["dashboard"],
             done: ["dashboard"],
-            coach: "Push the pointer to the top edge, or press Ctrl + Alt + D.",
+            coach: "Push the pointer to the middle of the top edge.",
             low: true,
             show: [{
                     what: "dashboard",
@@ -84,7 +97,14 @@ Singleton {
             icon: "notifications",
             label: "Notifications",
             title: "Notifications and quick switches",
-            body: "Windows notifications arrive in the sidebar. The quick switches, with Keep awake among them, sit in the bottom right corner.",
+            body: "Press on the right edge of the screen, near the top, and drag left: Windows notifications slide in with the quick switches under them. For the switches alone, push the pointer into the bottom right corner.",
+            mouse: [{
+                    icon: "swipe_left",
+                    text: "Drag in from the right edge"
+                }, {
+                    icon: "south_east",
+                    text: "Push into the bottom right corner"
+                }],
             keys: [{
                     caps: ["Ctrl", "Alt", "N"],
                     text: "Sidebar"
@@ -94,7 +114,7 @@ Singleton {
                 }],
             fold: ["sidebar", "utilities"],
             done: ["sidebar", "utilities"],
-            coach: "Press Ctrl + Alt + N, or push the pointer into the bottom right corner.",
+            coach: "Press on the right edge near the top and drag left, or push into the bottom right corner.",
             show: [{
                     what: "sidebar",
                     icon: "notifications",
@@ -110,7 +130,14 @@ Singleton {
             icon: "volume_up",
             label: "Sound and light",
             title: "Volume and brightness",
-            body: "Rest the pointer on the middle of the right edge to bring up the sliders. It works over full screen apps too, and your keyboard's volume keys show them as well.",
+            body: "Rest the pointer on the middle of the right edge and drag the sliders that come out. Scrolling on the bar works too: its top half changes the volume, its bottom half the brightness. Your keyboard's volume keys show the sliders as well.",
+            mouse: [{
+                    icon: "east",
+                    text: "Rest on the right edge"
+                }, {
+                    icon: "mouse",
+                    text: "Scroll on the bar"
+                }],
             keys: [],
             fold: ["osd"],
             done: ["osd"],
@@ -126,7 +153,17 @@ Singleton {
             icon: "dock_to_bottom",
             label: "Mini taskbar",
             title: "Your open windows",
-            body: "Push the pointer to the middle of the bottom edge. Click an icon to switch to it or minimise it, and right-click for more. With no windows open, the same edge opens the launcher.",
+            body: "Push the pointer to the middle of the bottom edge. Click an icon to switch to its window or minimise it, and right-click for more. With no windows open, the same edge opens the launcher.",
+            mouse: [{
+                    icon: "vertical_align_bottom",
+                    text: "Push to the bottom edge"
+                }, {
+                    icon: "left_click",
+                    text: "Click to minimise or bring back"
+                }, {
+                    icon: "right_click",
+                    text: "Right-click for more"
+                }],
             keys: [],
             fold: ["dock", "launcher"],
             done: ["dock"],
@@ -147,7 +184,17 @@ Singleton {
             icon: "space_dashboard",
             label: "Workspaces",
             title: "Room to spread out",
-            body: "Windows live on numbered workspaces, shown on the bar. Jump between them, or take a window along with you.",
+            body: "Windows live on numbered workspaces, shown on the bar. Click one to go there, or scroll the wheel over them. To send a window along, right-click its icon on the mini taskbar and use Move to.",
+            mouse: [{
+                    icon: "left_click",
+                    text: "Click one on the bar"
+                }, {
+                    icon: "mouse",
+                    text: "Or scroll over them"
+                }, {
+                    icon: "right_click",
+                    text: "Move a window from its icon"
+                }],
             keys: [{
                     caps: ["Win", "1 – 0"],
                     text: "Go there"
@@ -159,7 +206,7 @@ Singleton {
                     text: "Special one"
                 }],
             done: ["workspace"],
-            coach: "Press Win + 2, then Win + 1 to come back.",
+            coach: "Click the second workspace on the bar, then the first to come back.",
             option: {
                 key: "windowShortcuts",
                 fallback: true,
@@ -176,7 +223,17 @@ Singleton {
             icon: "grid_view",
             label: "Tiling",
             title: "Windows that make room",
-            body: "A new window shares the screen with the others. Drag one to put it elsewhere, or drag the gap between two to resize both.",
+            body: "A new window shares the screen with the others. Drag one by its title bar to put it elsewhere, or drag the edge between two to resize both. To float one, right-click its icon on the mini taskbar.",
+            mouse: [{
+                    icon: "drag_pan",
+                    text: "Drag a title bar to move"
+                }, {
+                    icon: "arrows_outward",
+                    text: "Drag an edge to resize"
+                }, {
+                    icon: "right_click",
+                    text: "Float from its icon"
+                }],
             keys: [{
                     caps: ["Win", "Arrows"],
                     text: "Focus"
@@ -192,7 +249,7 @@ Singleton {
                 }],
             done: ["window"],
             fold: ["window"],
-            coach: "Open a window or two and watch them share the screen.",
+            coach: "Open a window or two, then drag one by its title bar.",
             option: {
                 key: "hyprlandTiling",
                 fallback: true,
@@ -209,11 +266,15 @@ Singleton {
             icon: "widgets",
             label: "Widgets",
             title: "Make the desktop yours",
-            body: "Right-click the desktop to add a clock, lyrics, weather and more. In edit mode drag them about, pull their sides, or lay them flat on a perspective grid.",
-            keys: [{
-                    caps: ["Right-click"],
-                    text: "Desktop menu"
+            body: "Right-click the desktop to add a clock, lyrics, weather and more. In edit mode drag them about, pull their sides, turn the wheel over one to size it, or lay them flat on a perspective grid.",
+            mouse: [{
+                    icon: "right_click",
+                    text: "Right-click the desktop"
                 }, {
+                    icon: "drag_pan",
+                    text: "Drag a widget to move it"
+                }],
+            keys: [{
                     caps: ["Ctrl", "Z"],
                     text: "Undo while editing"
                 }],
@@ -237,11 +298,15 @@ Singleton {
             icon: "palette",
             label: "Colours",
             title: "Wallpaper and colours",
-            body: `Pick a wallpaper or a colour scheme in the launcher by typing ${prefix}wallpaper or ${prefix}scheme. With dynamic colours the whole shell takes its colours from the wallpaper.`,
+            body: "Right-click the desktop, choose Wallpaper & style, then Wallpapers or Colours. Clicking the workspace you are on, on the bar, lists the same things. With dynamic colours the whole shell takes its colours from the wallpaper.",
+            mouse: [{
+                    icon: "right_click",
+                    text: "Right-click, then Wallpaper & style"
+                }],
             keys: [],
             fold: ["launcher", "colours"],
             done: ["colours"],
-            coach: "Pick a scheme or a wallpaper from the list.",
+            coach: "Pick a scheme or a wallpaper.",
             show: [{
                     what: "schemes",
                     icon: "palette",
@@ -257,14 +322,21 @@ Singleton {
             icon: "settings",
             label: "Settings",
             title: "Change anything",
-            body: "The bar, the panels, the mini taskbar, tiling and more, all in one window. Each page has its own Reset to default, and Updates looks for newer versions.",
+            body: "The bar, the panels, the mini taskbar, tiling and more, all in one window. Push into the bottom right corner and click the gear. Each page has its own Reset to default, and Updates looks for newer versions.",
+            mouse: [{
+                    icon: "south_east",
+                    text: "Push into the bottom right corner"
+                }, {
+                    icon: "left_click",
+                    text: "Click the gear"
+                }],
             keys: [{
                     caps: ["Ctrl", "Alt", "S"],
                     text: "Settings"
                 }],
             fold: ["settings"],
             done: ["settings"],
-            coach: "Press Ctrl + Alt + S.",
+            coach: "Push into the bottom right corner and click the gear.",
             low: true,
             show: [{
                     what: "settings",
@@ -277,34 +349,45 @@ Singleton {
             icon: "power_settings_new",
             label: "Power",
             title: "Power menu",
-            body: "Log out, shut down, hibernate or restart. These happen as soon as you click them, so click away if you are only looking.",
+            body: "Click the power button at the bottom of the bar, or drag left from the middle of the right edge. These happen as soon as you click them, so click away if you are only looking.",
+            mouse: [{
+                    icon: "left_click",
+                    text: "Click the power button"
+                }, {
+                    icon: "swipe_left",
+                    text: "Drag in from the right edge"
+                }],
             keys: [{
                     caps: ["Ctrl", "Alt", "X"],
                     text: "Power menu"
                 }],
             fold: ["session"],
             done: ["session"],
-            coach: "Press Ctrl + Alt + X, then click away to close it."
+            coach: "Click the power button at the bottom of the bar, then click away to close it."
         },
         {
             id: "done",
             icon: "check_circle",
             label: "All set",
             title: "That is the tour",
-            body: `Open this guide again by typing ${prefix}guide in the launcher, from the desktop's right-click menu, the tray icon, or Settings > About.`,
-            keys: [{
-                    caps: winKey ? ["Win"] : ["Ctrl", "Alt", "A"],
-                    text: "Launcher"
+            body: `Open this guide again from the desktop's right-click menu, the tray icon, Settings > About, or by typing ${prefix}guide in the launcher.`,
+            mouse: [{
+                    icon: "left_click",
+                    text: "Logo: launcher"
                 }, {
-                    caps: ["Ctrl", "Alt", "D"],
-                    text: "Dashboard"
+                    icon: "vertical_align_top",
+                    text: "Top edge: dashboard"
                 }, {
-                    caps: ["Ctrl", "Alt", "N"],
-                    text: "Sidebar"
+                    icon: "swipe_left",
+                    text: "Drag from the right: notifications"
                 }, {
-                    caps: ["Ctrl", "Alt", "S"],
-                    text: "Settings"
-                }]
+                    icon: "south_east",
+                    text: "Bottom right corner: switches"
+                }, {
+                    icon: "right_click",
+                    text: "Desktop: widgets"
+                }],
+            keys: []
         }
     ]
     readonly property var step: steps[index]

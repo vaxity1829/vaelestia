@@ -1,6 +1,7 @@
 // Windows copy of qml/services/Wallpapers.qml: with no folder chosen, both
 // Pictures folders (plain and OneDrive's) are listed, and picking a wallpaper
-// switches "Use the Windows wallpaper" off, so that it is seen.
+// switches "Use the Windows wallpaper" off, so that it is seen. Windows' own can be
+// changed along with it.
 pragma Singleton
 
 import QtQuick
@@ -8,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.Models
+import Caelestia.Windows
 import Vaelestia
 import qs.services
 import qs.utils
@@ -43,6 +45,13 @@ Searcher {
         // the colours are to be this picture's at once.
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg, "--own"]);
         showChosen();
+        sendToWindows(path);
+    }
+
+    // Only where Settings > Wallpaper & style asks for it.
+    function sendToWindows(path: string): void {
+        if (WinShell.options.wallpaperToWindows ?? false)
+            Desktop.setWindowsWallpaper(path, `${Paths.state}/wallpaper/windows.png`);
     }
 
     // While Windows' own wallpaper is what shows, the shell's takes over.
@@ -109,6 +118,7 @@ Searcher {
                 Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
             } else if (root.actualCurrent && wall !== root.actualCurrent && !wall.endsWith("/assets/wallpaper.webp")) {
                 root.showChosen(); // chosen by something else: "Random", a command line
+                root.sendToWindows(wall);
             }
             root.actualCurrent = wall;
             root.previewColourLock = false;

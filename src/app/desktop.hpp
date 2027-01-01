@@ -46,6 +46,11 @@ public:
     // with it (wm/wallpaperfolders.hpp); none for a folder that was chosen.
     [[nodiscard]] Q_INVOKABLE QStringList alsoWallpapers(const QString& main) const;
 
+    // Makes a picture Windows' own wallpaper too, for who has asked for that in
+    // Settings. `copy` is where one that Windows cannot take is written out
+    // first; a video is left alone.
+    Q_INVOKABLE void setWindowsWallpaper(const QString& picture, const QString& copy);
+
     // Lets go of what editing the widgets or a panel left behind: pictures and
     // caches Qt holds in case they are wanted again, and then every page not in
     // use, which Windows keeps at hand for whoever asks first.

@@ -205,10 +205,38 @@ Item {
                 }
             }
 
+            // With the mouse.
             Flow {
                 Layout.fillWidth: true
-                Layout.minimumHeight: 30
+                visible: (root.step.mouse?.length ?? 0) > 0
+                spacing: Tokens.spacing.small
+
+                Repeater {
+                    model: root.step.mouse ?? []
+
+                    MouseHint {
+                        required property var modelData
+
+                        icon: modelData.icon
+                        text: modelData.text
+                    }
+                }
+            }
+
+            // Or with the keyboard.
+            Flow {
+                Layout.fillWidth: true
+                Layout.minimumHeight: 24
                 spacing: Tokens.spacing.large
+
+                StyledText {
+                    visible: root.step.keys.length > 0
+                    text: "Or with keys"
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.label.medium
+                    height: 22
+                    verticalAlignment: Text.AlignVCenter
+                }
 
                 Repeater {
                     model: root.step.keys

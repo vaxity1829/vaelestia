@@ -7,6 +7,7 @@ import Caelestia.Components
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Windows
 import qs.components
 import qs.components.controls
 import qs.components.widgets
@@ -128,6 +129,20 @@ PageBase {
 
                 interval: 1500
                 onTriggered: Quickshell.execDetached(["caelestia", "scheme", "refresh"])
+            }
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
+            text: Tr.tr("Change the Windows wallpaper too")
+            subtext: Tr.tr("A picture picked in Vaelestia is set in Windows as well")
+            checked: WinShell.options.wallpaperToWindows ?? false
+            onToggled: {
+                WinShell.set("wallpaperToWindows", checked);
+                // The one showing now, unless that is Windows' own.
+                if (checked && GlobalConfig.background.wallpaperEnabled)
+                    Wallpapers.sendToWindows(Wallpapers.actualCurrent);
             }
         }
 

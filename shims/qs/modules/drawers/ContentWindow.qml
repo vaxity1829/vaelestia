@@ -51,19 +51,11 @@ StyledWindow {
 
     property color surfaceColour: Colours.tPalette.m3surface
 
-    readonly property int dragMaskPadding: {
-        if (focusGrab.active || panels.popouts.isDetached)
-            return 0;
-
-        if (monitor?.lastIpcObject.specialWorkspace?.name || monitor?.activeWorkspace?.toplevels.values.length > 0)
-            return 0;
-
-        const thresholds = [];
-        for (const panel of ["dashboard", "launcher", "session", "sidebar"])
-            if (contentItem.Config[panel].enabled)
-                thresholds.push(contentItem.Config[panel].dragThreshold);
-        return Math.max(...thresholds);
-    }
+    // Upstream widens the strip that catches drags to 80 px on an empty
+    // workspace. Here that took the clicks meant for the widgets and desktop
+    // icons under it, and for the widgets' edit bar at the top, so drags start
+    // on the frame, as they do with windows open.
+    readonly property int dragMaskPadding: 0
 
     // A volume or brightness pop-up has to show over a fullscreen app, even one
     // that pins itself above everything.

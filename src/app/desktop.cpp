@@ -9,9 +9,11 @@
 
 #include <qcoreapplication.h>
 #include <qdir.h>
+#include <qfileinfo.h>
 #include <qglyphrun.h>
 #include <qguiapplication.h>
 #include <qimage.h>
+#include <qimagereader.h>
 #include <qpainter.h>
 #include <qpainterpath.h>
 #include <qpixmapcache.h>
@@ -19,6 +21,7 @@
 #include <qrawfont.h>
 #include <qscreen.h>
 #include <qtextlayout.h>
+#include <qthreadpool.h>
 #include <qtimer.h>
 
 #include <dwmapi.h>
@@ -311,6 +314,33 @@ QStringList Desktop::alsoWallpapers(const QString& main) const {
         return {};
     also.removeFirst();
     return also;
+}
+
+void Desktop::setWindowsWallpaper(const QString& picture, const QString& copy) {
+    const QString kind = QFileInfo(picture).suffix().toLower();
+    if (picture.isEmpty() || kind == u"mp4" || kind == u"webm")
+        return;
+    // One after another, so that the last one picked is the one that stays, and
+    // off this thread: reading a large picture takes a while, and so can telling
+    // every window that the wallpaper changed.
+    static QThreadPool* const queue = [] {
+        auto* pool = new QThreadPool(qApp);
+        pool->setMaxThreadCount(1);
+        return pool;
+    }();
+    queue->start([picture, copy, kind] {
+        QString file = picture;
+        if (kind != u"jpg" && kind != u"jpeg" && kind != u"png" && kind != u"bmp") {
+            QImageReader reader(picture);
+            reader.setAutoTransform(true);
+            QDir().mkpath(QFileInfo(copy).absolutePath());
+            if (!reader.read().save(copy, "PNG"))
+                return;
+            file = copy;
+        }
+        std::wstring path = QDir::toNativeSeparators(QFileInfo(file).absoluteFilePath()).toStdWString();
+        SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, path.data(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+    });
 }
 
 void Desktop::giveBackMemory() {

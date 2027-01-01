@@ -59,6 +59,8 @@ constexpr auto kCornersKey = u"roundCorners";
 // Not "tiling": 0.2.0's first attempt, removed again, left an "off" saved under that.
 constexpr auto kTilingKey = u"hyprlandTiling";
 constexpr auto kDesktopMenuKey = u"desktopMenu";
+// Settings > Wallpaper & style: Windows' own wallpaper follows the shell's.
+constexpr auto kWindowsWallpaperKey = u"wallpaperToWindows";
 
 // The mini taskbar (shims/qs/modules/drawers/Dock.qml): its switches, with
 // what each starts as, and its two sizes with their limits.
@@ -175,6 +177,7 @@ QVariantMap options() {
     add(kTaskbarKey, isOn(kTaskbarKey, true));
     add(kMinimizeKey, isOn(kMinimizeKey));
     add(kDesktopMenuKey, isOn(kDesktopMenuKey, true));
+    add(kWindowsWallpaperKey, isOn(kWindowsWallpaperKey));
     add(kAutostartKey, isOn(kReplaceKey) || startsWithWindows());
     add(kPowerKey, isOn(kPowerKey, true));
     add(kIdleKey, isOn(kIdleKey, true));
@@ -261,6 +264,11 @@ void setFromSettings(const QString& key, const QVariant& value) {
             QSettings().setValue(key, value.toBool());
             return;
         }
+    }
+    // Nothing to carry out here: the shell sends the next picture picked.
+    if (key == QStringView(kWindowsWallpaperKey)) {
+        QSettings().setValue(key, value.toBool());
+        return;
     }
     setOption(key, value.toBool());
 }
@@ -395,8 +403,10 @@ void resetSettings(const QString& group) {
         for (const Part& part : kParts)
             if (group == QStringView(part.group))
                 resetPart(part);
-        if (group == u"wallpaper"_s)
+        if (group == u"wallpaper"_s) {
+            QSettings().remove(QString::fromUtf16(kWindowsWallpaperKey));
             resetColours();
+        }
         return;
     }
     auto* config = caelestia::shell::config::ConfigSingleton::instance();
@@ -412,6 +422,7 @@ void resetSettings(const QString& group) {
     }
     forgetDockSettings();
     forgetExperiments();
+    QSettings().remove(QString::fromUtf16(kWindowsWallpaperKey));
     resetColours();
     resetSwitches();
 }

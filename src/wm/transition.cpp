@@ -117,12 +117,15 @@ HWND createOverlay(const RECT& screen) {
     return overlay;
 }
 
-// The part of `source` (Progman, or the shell's wallpaper window) on a screen.
+// The part of `source` (Progman, or one of the shell's windows lying on it) on a
+// screen.
 void addBackdrop(Sheet& sheet, HWND source) {
     HTHUMBNAIL handle = nullptr;
     RECT outer{};
     const RECT& screen = sheet.screen;
-    if (!GetWindowRect(source, &outer) || FAILED(DwmRegisterThumbnail(sheet.overlay, source, &handle)))
+    RECT shared{};
+    if (!GetWindowRect(source, &outer) || !IntersectRect(&shared, &outer, &screen)
+        || FAILED(DwmRegisterThumbnail(sheet.overlay, source, &handle)))
         return;
     DWM_THUMBNAIL_PROPERTIES properties{};
     properties.dwFlags = DWM_TNP_RECTDESTINATION | DWM_TNP_RECTSOURCE | DWM_TNP_VISIBLE;
@@ -285,8 +288,9 @@ void destroy(Slide* done) {
     delete done;
 }
 
-// The shell's windows: its wallpaper, and the lowest of those it keeps on top,
-// which the sheets go right under so that the bar stays in front.
+// The shell's windows: its wallpaper and its widgets, which the sheet that stays
+// has to show again since it covers them, and the lowest of those it keeps on
+// top, which the sheets go right under so that the bar stays in front.
 void findOwn(Slide& current) {
     EnumWindows(
         [](HWND window, LPARAM parameter) -> BOOL {
@@ -305,9 +309,13 @@ void findOwn(Slide& current) {
                 current.backdrops.push_back(window);
             else if (GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOPMOST)
                 current.under = window; // front first, so the last wins
+            else if (wcscmp(text, L"caelestia-widgets") == 0)
+                current.backdrops.push_back(window); // in edit mode they are on top instead
             return TRUE;
         },
         reinterpret_cast<LPARAM>(&current));
+    // Found front first, drawn back first: the wallpaper, then the widgets on it.
+    std::reverse(current.backdrops.begin(), current.backdrops.end());
 }
 
 // Takes the cover off once the windows underneath look as it does.

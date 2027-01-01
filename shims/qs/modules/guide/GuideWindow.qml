@@ -20,7 +20,7 @@ StyledWindow {
     readonly property bool folded: Guide.folded
     readonly property var step: Guide.step
     readonly property real fullWidth: Math.min(1000, width - 112)
-    readonly property real fullHeight: Math.min(660, height - 48)
+    readonly property real fullHeight: Math.min(780, height - 48)
     readonly property real smallWidth: Math.min(392, width - 48)
     // How far it has been dragged from where it belongs.
     property real draggedX
