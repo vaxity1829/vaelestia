@@ -138,7 +138,7 @@ playing, weather, system load, a calendar, an audio visualiser, your own text an
 a picture.
 
 <p align="center">
-<img src="docs/images/widgets-4.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
+<img src="docs/images/widgets-5.webp" alt="A tour of the desktop widgets: the right-click menu, edit mode, perspective grids, removing several at once and undoing it" width="100%">
 <img src="docs/images/widgets-stretch-3.webp" alt="Arranging widgets: smart guides snapping one in line with the same gap, sides dragged to widen a calendar, crop a cover, show more lyrics and restack the system rings, and a perspective grid and the widget on it snapping into place" width="100%">
 <img src="docs/images/widgets-grid-4.webp" alt="Edit mode: a clock and a calendar lying on a floor grid, a second grid round four more widgets, and the settings of a grid" width="100%">
 </p>
